@@ -1,0 +1,13 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.github.carstenartur</groupId>
+    <artifactId>document-parent</artifactId>
+    <version>0.1.0-alpha.3</version>
+  </parent>
+  <artifactId>document-analysis</artifactId>
+  <dependencies>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-core</artifactId></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-render</artifactId></dependency>
+  </dependencies>
+</project>

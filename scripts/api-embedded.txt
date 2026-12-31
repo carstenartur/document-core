@@ -1,0 +1,1038 @@
+DocumentJob class
+DocumentJob extends java.lang.Object
+DocumentJob public static run (LDocumentJob$Source;LDocumentJob$Target;LDocumentJob$Limits;)LDocumentJob$Usage;
+DocumentJob$Capabilities class
+DocumentJob$Capabilities extends java.lang.Record
+DocumentJob$Capabilities public <init> (ZZZZZ)V
+DocumentJob$Capabilities public equals (Ljava/lang/Object;)Z
+DocumentJob$Capabilities public gradients ()Z
+DocumentJob$Capabilities public hashCode ()I
+DocumentJob$Capabilities public interpolation ()Z
+DocumentJob$Capabilities public jpeg ()Z
+DocumentJob$Capabilities public printPreview ()Z
+DocumentJob$Capabilities public static BASIC LDocumentJob$Capabilities;
+DocumentJob$Capabilities public text ()Z
+DocumentJob$Capabilities public toString ()Ljava/lang/String;
+DocumentJob$Limits class
+DocumentJob$Limits extends java.lang.Record
+DocumentJob$Limits public <init> (IJJI)V
+DocumentJob$Limits public bandBytes ()I
+DocumentJob$Limits public equals (Ljava/lang/Object;)Z
+DocumentJob$Limits public hashCode ()I
+DocumentJob$Limits public imagePixels ()J
+DocumentJob$Limits public operations ()J
+DocumentJob$Limits public pages ()I
+DocumentJob$Limits public static DEFAULT LDocumentJob$Limits;
+DocumentJob$Limits public toString ()Ljava/lang/String;
+DocumentJob$Source interface
+DocumentJob$Source public emit (LPage$Sink;)V
+DocumentJob$Target implements Page$Sink
+DocumentJob$Target interface
+DocumentJob$Target public abort ()V
+DocumentJob$Target public accept (LPage;)V
+DocumentJob$Target public begin (LDocumentJob$Limits;)V
+DocumentJob$Target public capabilities ()LDocumentJob$Capabilities;
+DocumentJob$Target public finish ()V
+DocumentJob$Usage class
+DocumentJob$Usage extends java.lang.Record
+DocumentJob$Usage public <init> (IJJ)V
+DocumentJob$Usage public equals (Ljava/lang/Object;)Z
+DocumentJob$Usage public hashCode ()I
+DocumentJob$Usage public imagePixels ()J
+DocumentJob$Usage public operations ()J
+DocumentJob$Usage public pages ()I
+DocumentJob$Usage public toString ()Ljava/lang/String;
+MemoryBudget class
+MemoryBudget extends java.lang.Object
+MemoryBudget public <init> (J)V
+MemoryBudget public available ()J
+MemoryBudget public lease ()LMemoryBudget$Lease;
+MemoryBudget public peak ()J
+MemoryBudget public used ()J
+MemoryBudget$Lease class
+MemoryBudget$Lease extends java.lang.Object
+MemoryBudget$Lease implements java.lang.AutoCloseable
+MemoryBudget$Lease public close ()V
+MemoryBudget$Lease public require (J)V
+MemoryBudget$Lease public resize (J)Z
+Page interface
+Page public height ()D
+Page public replay (LPage$Canvas;)V
+Page public structure ()Lstructure/Structure;
+Page public width ()D
+Page$Canvas interface
+Page$Canvas public band ()LPage$Canvas$Band;
+Page$Canvas public clip (LPage$Shape;Z)V
+Page$Canvas public glyph (LPage$Shape;ZI)V
+Page$Canvas public graphic (LPage$Shape;ZLjava/lang/Integer;Ljava/lang/Integer;LPage$Stroke;)V
+Page$Canvas public inventory ()Z
+Page$Canvas public jpeg (Ljava/lang/Object;IILjava/util/function/Supplier;)V
+Page$Canvas public outsideBand (DDDD)Z
+Page$Canvas public path (LPage$Shape;ZLjava/lang/Integer;Ljava/lang/Integer;LPage$Stroke;)V
+Page$Canvas public path (LPage$Shape;ZLjava/lang/Integer;Ljava/lang/Integer;LPage$Stroke;Ljava/lang/Integer;Ljava/lang/Integer;)V
+Page$Canvas public pixels (II[I)V
+Page$Canvas public pixels (II[IZ)V
+Page$Canvas public printPaint (ZLPage$Screen;)V
+Page$Canvas public processPixels (LPage$ProcessImage;)V
+Page$Canvas public resource (Ljava/lang/String;Ljava/lang/String;)V
+Page$Canvas public restore ()V
+Page$Canvas public samples (IILjava/util/function/IntUnaryOperator;Z)V
+Page$Canvas public save ()V
+Page$Canvas public shade (LPage$Gradient;)V
+Page$Canvas public shadingResource ()V
+Page$Canvas public symbol (Ljava/lang/Object;ILPage$Shape;ZI)V
+Page$Canvas public symbol (Ljava/lang/Object;ILPage$Shape;ZILjava/lang/Integer;)V
+Page$Canvas public text (Ljava/lang/String;Ljava/lang/String;DDDI)V
+Page$Canvas public text (Ljava/lang/String;Ljava/lang/String;DDDILjava/lang/Integer;)V
+Page$Canvas public transform (DDDDDD)V
+Page$Canvas$Band class
+Page$Canvas$Band extends java.lang.Record
+Page$Canvas$Band public <init> (IIIIIIII)V
+Page$Canvas$Band public end ()I
+Page$Canvas$Band public equals (Ljava/lang/Object;)Z
+Page$Canvas$Band public first ()I
+Page$Canvas$Band public hashCode ()I
+Page$Canvas$Band public height ()I
+Page$Canvas$Band public left ()I
+Page$Canvas$Band public right ()I
+Page$Canvas$Band public rows ()I
+Page$Canvas$Band public toString ()Ljava/lang/String;
+Page$Canvas$Band public top ()I
+Page$Canvas$Band public width ()I
+Page$CmykProfile class
+Page$CmykProfile extends java.lang.Object
+Page$CmykProfile public <init> ([B)V
+Page$CmykProfile public matches ([B)Z
+Page$Gradient class
+Page$Gradient extends java.lang.Record
+Page$Gradient public <init> (Ljava/util/List;Ljava/util/List;ZZ)V
+Page$Gradient public coordinates ()Ljava/util/List;
+Page$Gradient public equals (Ljava/lang/Object;)Z
+Page$Gradient public extendEnd ()Z
+Page$Gradient public extendStart ()Z
+Page$Gradient public hashCode ()I
+Page$Gradient public stops ()Ljava/util/List;
+Page$Gradient public toString ()Ljava/lang/String;
+Page$Pen interface
+Page$Pen public close ()V
+Page$Pen public curve (DDDDDD)V
+Page$Pen public line (DD)V
+Page$Pen public move (DD)V
+Page$ProcessImage interface
+Page$ProcessImage public alpha (I)I
+Page$ProcessImage public argb ()[I
+Page$ProcessImage public ink (I)I
+Page$ProcessImage public pixel (I)I
+Page$ProcessImage public pixelHeight ()I
+Page$ProcessImage public pixelWidth ()I
+Page$ProcessImage public sourceProfile ()LPage$CmykProfile;
+Page$Screen class
+Page$Screen extends java.lang.Record
+Page$Screen public <init> (IILjava/lang/String;)V
+Page$Screen public equals (Ljava/lang/Object;)Z
+Page$Screen public hashCode ()I
+Page$Screen public height ()I
+Page$Screen public thresholds ()Ljava/lang/String;
+Page$Screen public toString ()Ljava/lang/String;
+Page$Screen public width ()I
+Page$Shape interface
+Page$Shape public trace (LPage$Pen;)V
+Page$Sink interface
+Page$Sink public accept (LPage;)V
+Page$Stop class
+Page$Stop extends java.lang.Record
+Page$Stop public <init> (DDDD)V
+Page$Stop public <init> (DDDDLjava/lang/Integer;)V
+Page$Stop public blue ()D
+Page$Stop public cmyk ()Ljava/lang/Integer;
+Page$Stop public equals (Ljava/lang/Object;)Z
+Page$Stop public green ()D
+Page$Stop public hashCode ()I
+Page$Stop public offset ()D
+Page$Stop public red ()D
+Page$Stop public toString ()Ljava/lang/String;
+Page$Stroke class
+Page$Stroke extends java.lang.Record
+Page$Stroke public <init> (DIIDLjava/util/List;D)V
+Page$Stroke public cap ()I
+Page$Stroke public dash ()Ljava/util/List;
+Page$Stroke public equals (Ljava/lang/Object;)Z
+Page$Stroke public hashCode ()I
+Page$Stroke public join ()I
+Page$Stroke public miter ()D
+Page$Stroke public phase ()D
+Page$Stroke public toString ()Ljava/lang/String;
+Page$Stroke public width ()D
+analysis.ColorReview class
+analysis.ColorReview extends java.lang.Object
+analysis.ColorReview public static candidates (Lanalysis/PrintJob;D)Ljava/util/List;
+analysis.ColorReview$Bounds class
+analysis.ColorReview$Bounds extends java.lang.Record
+analysis.ColorReview$Bounds public <init> (IIII)V
+analysis.ColorReview$Bounds public equals (Ljava/lang/Object;)Z
+analysis.ColorReview$Bounds public hashCode ()I
+analysis.ColorReview$Bounds public height ()I
+analysis.ColorReview$Bounds public toString ()Ljava/lang/String;
+analysis.ColorReview$Bounds public width ()I
+analysis.ColorReview$Bounds public x ()I
+analysis.ColorReview$Bounds public y ()I
+analysis.ColorReview$Candidate class
+analysis.ColorReview$Candidate extends java.lang.Record
+analysis.ColorReview$Candidate public <init> (ID)V
+analysis.ColorReview$Candidate public equals (Ljava/lang/Object;)Z
+analysis.ColorReview$Candidate public fraction ()D
+analysis.ColorReview$Candidate public hashCode ()I
+analysis.ColorReview$Candidate public page ()I
+analysis.ColorReview$Candidate public toString ()Ljava/lang/String;
+analysis.ColorReview$Region class
+analysis.ColorReview$Region extends java.lang.Object
+analysis.ColorReview$Region public <init> ()V
+analysis.ColorReview$Region public add (III[I)V
+analysis.ColorReview$Region public bounds ()Lanalysis/ColorReview$Bounds;
+analysis.ComparisonManifest class
+analysis.ComparisonManifest extends java.lang.Object
+analysis.ComparisonManifest implements analysis.StudySink
+analysis.ComparisonManifest public accept (Lanalysis/PrintJob$Side;)V
+analysis.ComparisonManifest public accept (Ljava/lang/Object;)V
+analysis.ComparisonManifest public beginSide (II)V
+analysis.ComparisonManifest public maximumRows ()I
+analysis.ComparisonManifest public metrics (Lanalysis/PageMetrics;)V
+analysis.ComparisonManifest public static create (LDocumentJob$Source;Ljava/lang/String;IILjava/util/List;)Ljava/lang/String;
+analysis.ComparisonManifest public strip (II[I)V
+analysis.Estimate class
+analysis.Estimate extends java.lang.Record
+analysis.Estimate public <init> (JJJLjava/math/BigDecimal;Ljava/math/BigDecimal;DLjava/util/Map;)V
+analysis.Estimate public areaCm2 ()D
+analysis.Estimate public blank ()J
+analysis.Estimate public color ()J
+analysis.Estimate public cost ()Ljava/math/BigDecimal;
+analysis.Estimate public equals (Ljava/lang/Object;)Z
+analysis.Estimate public equivalentCm2 ()Ljava/util/Map;
+analysis.Estimate public gray ()J
+analysis.Estimate public grayscaleCost ()Ljava/math/BigDecimal;
+analysis.Estimate public hashCode ()I
+analysis.Estimate public static price (Lanalysis/PrintJob;ILjava/math/BigDecimal;Ljava/math/BigDecimal;)Lanalysis/Estimate;
+analysis.Estimate public toString ()Ljava/lang/String;
+analysis.FormStudy class
+analysis.FormStudy extends java.lang.Object
+analysis.FormStudy public <init> ()V
+analysis.FormStudy public beginSide (II)V
+analysis.FormStudy public finishSide (I)Ljava/lang/String;
+analysis.FormStudy public json ()Ljava/lang/String;
+analysis.FormStudy public strip (II[I)V
+analysis.JobAnalyzer class
+analysis.JobAnalyzer extends java.lang.Object
+analysis.JobAnalyzer public static inspect (LPage;IIIJ)Lanalysis/PrintJob$Side;
+analysis.JobAnalyzer public static preview (LPage;IIILraster/RasterPage$BandReader$PixelBlock;)Lanalysis/PrintJob$Side;
+analysis.JobAnalyzer public static scan (LDocumentJob$Source;LDocumentJob$Limits;IIILanalysis/JobAnalyzer$Raster;Ljava/util/function/Consumer;)LDocumentJob$Usage;
+analysis.JobAnalyzer public static scan (LDocumentJob$Source;LDocumentJob$Limits;IILjava/util/function/Consumer;)LDocumentJob$Usage;
+analysis.JobAnalyzer$Raster interface
+analysis.JobAnalyzer$Raster public bands (LPage;III)Lraster/RasterPage$BandReader;
+analysis.JobAnalyzer$Raster public read (LPage;IIILraster/RasterPage$BandSink;)V
+analysis.JobComparison class
+analysis.JobComparison extends java.lang.Object
+analysis.JobComparison public static compare (LDocumentJob$Source;LDocumentJob$Source;I)Lanalysis/JobComparison$Report;
+analysis.JobComparison public static compare (LDocumentJob$Source;LDocumentJob$Source;Lanalysis/JobComparison$Options;)Lanalysis/JobComparison$Report;
+analysis.JobComparison public static compareIndependent (LDocumentJob$Source;LDocumentJob$Source;Lanalysis/JobComparison$Options;)Lanalysis/JobComparison$Report;
+analysis.JobComparison$Kind class
+analysis.JobComparison$Kind extends java.lang.Enum
+analysis.JobComparison$Kind public static CHANGED Lanalysis/JobComparison$Kind;
+analysis.JobComparison$Kind public static INSERTED Lanalysis/JobComparison$Kind;
+analysis.JobComparison$Kind public static MOVED Lanalysis/JobComparison$Kind;
+analysis.JobComparison$Kind public static REMOVED Lanalysis/JobComparison$Kind;
+analysis.JobComparison$Kind public static SAME Lanalysis/JobComparison$Kind;
+analysis.JobComparison$Kind public static valueOf (Ljava/lang/String;)Lanalysis/JobComparison$Kind;
+analysis.JobComparison$Kind public static values ()[Lanalysis/JobComparison$Kind;
+analysis.JobComparison$Match class
+analysis.JobComparison$Match extends java.lang.Record
+analysis.JobComparison$Match public <init> (IILanalysis/JobComparison$Kind;Z)V
+analysis.JobComparison$Match public ambiguous ()Z
+analysis.JobComparison$Match public equals (Ljava/lang/Object;)Z
+analysis.JobComparison$Match public hashCode ()I
+analysis.JobComparison$Match public kind ()Lanalysis/JobComparison$Kind;
+analysis.JobComparison$Match public left ()I
+analysis.JobComparison$Match public right ()I
+analysis.JobComparison$Match public toString ()Ljava/lang/String;
+analysis.JobComparison$Options class
+analysis.JobComparison$Options extends java.lang.Record
+analysis.JobComparison$Options public <init> (ILjava/util/List;ZZ)V
+analysis.JobComparison$Options public compareResources ()Z
+analysis.JobComparison$Options public compareText ()Z
+analysis.JobComparison$Options public dpi ()I
+analysis.JobComparison$Options public equals (Ljava/lang/Object;)Z
+analysis.JobComparison$Options public hashCode ()I
+analysis.JobComparison$Options public ignore ()Ljava/util/List;
+analysis.JobComparison$Options public toString ()Ljava/lang/String;
+analysis.JobComparison$Report class
+analysis.JobComparison$Report extends java.lang.Record
+analysis.JobComparison$Report public <init> (ILjava/util/List;)V
+analysis.JobComparison$Report public dpi ()I
+analysis.JobComparison$Report public equals (Ljava/lang/Object;)Z
+analysis.JobComparison$Report public hashCode ()I
+analysis.JobComparison$Report public identical ()Z
+analysis.JobComparison$Report public matches ()Ljava/util/List;
+analysis.JobComparison$Report public toString ()Ljava/lang/String;
+analysis.JobReports class
+analysis.JobReports extends java.lang.Object
+analysis.JobReports public static pageJson (Lanalysis/PrintJob$Side;)Ljava/lang/String;
+analysis.PageAlignment class
+analysis.PageAlignment extends java.lang.Object
+analysis.PageAlignment public static align (Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+analysis.PageAlignment$Kind class
+analysis.PageAlignment$Kind extends java.lang.Enum
+analysis.PageAlignment$Kind public static CHANGED Lanalysis/PageAlignment$Kind;
+analysis.PageAlignment$Kind public static INSERTED Lanalysis/PageAlignment$Kind;
+analysis.PageAlignment$Kind public static MOVED Lanalysis/PageAlignment$Kind;
+analysis.PageAlignment$Kind public static REMOVED Lanalysis/PageAlignment$Kind;
+analysis.PageAlignment$Kind public static SAME Lanalysis/PageAlignment$Kind;
+analysis.PageAlignment$Kind public static valueOf (Ljava/lang/String;)Lanalysis/PageAlignment$Kind;
+analysis.PageAlignment$Kind public static values ()[Lanalysis/PageAlignment$Kind;
+analysis.PageAlignment$Match class
+analysis.PageAlignment$Match extends java.lang.Record
+analysis.PageAlignment$Match public <init> (IILanalysis/PageAlignment$Kind;Z)V
+analysis.PageAlignment$Match public ambiguous ()Z
+analysis.PageAlignment$Match public equals (Ljava/lang/Object;)Z
+analysis.PageAlignment$Match public hashCode ()I
+analysis.PageAlignment$Match public kind ()Lanalysis/PageAlignment$Kind;
+analysis.PageAlignment$Match public left ()I
+analysis.PageAlignment$Match public right ()I
+analysis.PageAlignment$Match public toString ()Ljava/lang/String;
+analysis.PageMetrics class
+analysis.PageMetrics extends java.lang.Record
+analysis.PageMetrics public <init> (DDDLjava/util/List;ZZ)V
+analysis.PageMetrics public equals (Ljava/lang/Object;)Z
+analysis.PageMetrics public fontPt ()D
+analysis.PageMetrics public hashCode ()I
+analysis.PageMetrics public imagePpi ()D
+analysis.PageMetrics public json ()Ljava/lang/String;
+analysis.PageMetrics public spots ()Ljava/util/List;
+analysis.PageMetrics public strokePt ()D
+analysis.PageMetrics public substitution ()Z
+analysis.PageMetrics public toString ()Ljava/lang/String;
+analysis.PageMetrics public truncated ()Z
+analysis.Preflight class
+analysis.Preflight extends java.lang.Object
+analysis.Preflight implements analysis.StudySink
+analysis.Preflight public <init> (Ljava/util/Properties;I)V
+analysis.Preflight public accept (Lanalysis/PrintJob$Side;)V
+analysis.Preflight public accept (Ljava/lang/Object;)V
+analysis.Preflight public beginSide (II)V
+analysis.Preflight public failed ()Z
+analysis.Preflight public json ()Ljava/lang/String;
+analysis.Preflight public maximumRows ()I
+analysis.Preflight public metrics (Lanalysis/PageMetrics;)V
+analysis.Preflight public strip (II[I)V
+analysis.PrintInput interface
+analysis.PrintInput public analyze (Ljava/io/InputStream;DDIZ)Lanalysis/PrintJob;
+analysis.PrintInput public format ()Ljava/lang/String;
+analysis.PrintInput public inspect (Ljava/io/InputStream;DD)Ljava/lang/String;
+analysis.PrintInput public source (Ljava/io/InputStream;DD)LDocumentJob$Source;
+analysis.PrintInput public static require (Ljava/lang/String;)Lanalysis/PrintInput;
+analysis.PrintJob class
+analysis.PrintJob extends java.lang.Record
+analysis.PrintJob public <init> (Ljava/util/List;)V
+analysis.PrintJob public equals (Ljava/lang/Object;)Z
+analysis.PrintJob public hashCode ()I
+analysis.PrintJob public pages ()Ljava/util/List;
+analysis.PrintJob public toString ()Ljava/lang/String;
+analysis.PrintJob$Appearance class
+analysis.PrintJob$Appearance extends java.lang.Enum
+analysis.PrintJob$Appearance public static BLANK Lanalysis/PrintJob$Appearance;
+analysis.PrintJob$Appearance public static COLOR Lanalysis/PrintJob$Appearance;
+analysis.PrintJob$Appearance public static GRAY Lanalysis/PrintJob$Appearance;
+analysis.PrintJob$Appearance public static valueOf (Ljava/lang/String;)Lanalysis/PrintJob$Appearance;
+analysis.PrintJob$Appearance public static values ()[Lanalysis/PrintJob$Appearance;
+analysis.PrintJob$Coverage class
+analysis.PrintJob$Coverage extends java.lang.Record
+analysis.PrintJob$Coverage public <init> (Lanalysis/PrintJob$Appearance;DDLjava/util/Map;Ljava/lang/String;)V
+analysis.PrintJob$Coverage public appearance ()Lanalysis/PrintJob$Appearance;
+analysis.PrintJob$Coverage public colored ()D
+analysis.PrintJob$Coverage public equals (Ljava/lang/Object;)Z
+analysis.PrintJob$Coverage public hashCode ()I
+analysis.PrintJob$Coverage public marked ()D
+analysis.PrintJob$Coverage public method ()Ljava/lang/String;
+analysis.PrintJob$Coverage public plates ()Ljava/util/Map;
+analysis.PrintJob$Coverage public toString ()Ljava/lang/String;
+analysis.PrintJob$Finding class
+analysis.PrintJob$Finding extends java.lang.Record
+analysis.PrintJob$Finding public <init> (Lanalysis/PrintJob$Severity;Ljava/lang/String;Ljava/lang/String;I)V
+analysis.PrintJob$Finding public code ()Ljava/lang/String;
+analysis.PrintJob$Finding public equals (Ljava/lang/Object;)Z
+analysis.PrintJob$Finding public hashCode ()I
+analysis.PrintJob$Finding public message ()Ljava/lang/String;
+analysis.PrintJob$Finding public operation ()I
+analysis.PrintJob$Finding public severity ()Lanalysis/PrintJob$Severity;
+analysis.PrintJob$Finding public toString ()Ljava/lang/String;
+analysis.PrintJob$Resources class
+analysis.PrintJob$Resources extends java.lang.Record
+analysis.PrintJob$Resources public <init> (IIIIJLjava/util/List;)V
+analysis.PrintJob$Resources public equals (Ljava/lang/Object;)Z
+analysis.PrintJob$Resources public fonts ()Ljava/util/List;
+analysis.PrintJob$Resources public gradients ()I
+analysis.PrintJob$Resources public hashCode ()I
+analysis.PrintJob$Resources public imagePixels ()J
+analysis.PrintJob$Resources public images ()I
+analysis.PrintJob$Resources public paths ()I
+analysis.PrintJob$Resources public textRuns ()I
+analysis.PrintJob$Resources public toString ()Ljava/lang/String;
+analysis.PrintJob$Severity class
+analysis.PrintJob$Severity extends java.lang.Enum
+analysis.PrintJob$Severity public static ERROR Lanalysis/PrintJob$Severity;
+analysis.PrintJob$Severity public static INFO Lanalysis/PrintJob$Severity;
+analysis.PrintJob$Severity public static WARNING Lanalysis/PrintJob$Severity;
+analysis.PrintJob$Severity public static valueOf (Ljava/lang/String;)Lanalysis/PrintJob$Severity;
+analysis.PrintJob$Severity public static values ()[Lanalysis/PrintJob$Severity;
+analysis.PrintJob$Side class
+analysis.PrintJob$Side extends java.lang.Record
+analysis.PrintJob$Side public <init> (IDDLanalysis/PrintJob$Resources;Lanalysis/PrintJob$Coverage;JJLjava/util/List;)V
+analysis.PrintJob$Side public coverage ()Lanalysis/PrintJob$Coverage;
+analysis.PrintJob$Side public equals (Ljava/lang/Object;)Z
+analysis.PrintJob$Side public findings ()Ljava/util/List;
+analysis.PrintJob$Side public hashCode ()I
+analysis.PrintJob$Side public height ()D
+analysis.PrintJob$Side public interpretationNanos ()J
+analysis.PrintJob$Side public number ()I
+analysis.PrintJob$Side public rasterNanos ()J
+analysis.PrintJob$Side public resources ()Lanalysis/PrintJob$Resources;
+analysis.PrintJob$Side public toString ()Ljava/lang/String;
+analysis.PrintJob$Side public width ()D
+analysis.PrintReports class
+analysis.PrintReports extends java.lang.Object
+analysis.PrintReports public static analysis (Lanalysis/PrintJob;ILanalysis/Estimate;Lanalysis/PrintReports$Format;)Ljava/lang/String;
+analysis.PrintReports public static comparison (Lanalysis/JobComparison$Report;Lanalysis/PrintReports$Format;)Ljava/lang/String;
+analysis.PrintReports$Format class
+analysis.PrintReports$Format extends java.lang.Enum
+analysis.PrintReports$Format public static CSV Lanalysis/PrintReports$Format;
+analysis.PrintReports$Format public static HTML Lanalysis/PrintReports$Format;
+analysis.PrintReports$Format public static JSON Lanalysis/PrintReports$Format;
+analysis.PrintReports$Format public static valueOf (Ljava/lang/String;)Lanalysis/PrintReports$Format;
+analysis.PrintReports$Format public static values ()[Lanalysis/PrintReports$Format;
+analysis.PrintTool class
+analysis.PrintTool extends java.lang.Object
+analysis.PrintTool public static main ([Ljava/lang/String;)V
+analysis.PrintTool public static run ([Ljava/lang/String;Ljava/io/OutputStream;)I
+analysis.ResourceAudit class
+analysis.ResourceAudit extends java.lang.Object
+analysis.ResourceAudit public <init> ()V
+analysis.ResourceAudit public font (Ljava/lang/String;ZII)V
+analysis.ResourceAudit public image (II)V
+analysis.ResourceAudit public includeFonts (Lanalysis/ResourceAudit;)V
+analysis.ResourceAudit public json ()Ljava/lang/String;
+analysis.ResourceInspector class
+analysis.ResourceInspector extends java.lang.Object
+analysis.ResourceInspector implements DocumentJob$Target
+analysis.ResourceInspector implements Page$Canvas
+analysis.ResourceInspector public abort ()V
+analysis.ResourceInspector public accept (LPage;)V
+analysis.ResourceInspector public band ()LPage$Canvas$Band;
+analysis.ResourceInspector public begin (LDocumentJob$Limits;)V
+analysis.ResourceInspector public capabilities ()LDocumentJob$Capabilities;
+analysis.ResourceInspector public clip (LPage$Shape;Z)V
+analysis.ResourceInspector public finish ()V
+analysis.ResourceInspector public glyph (LPage$Shape;ZI)V
+analysis.ResourceInspector public graphic (LPage$Shape;ZLjava/lang/Integer;Ljava/lang/Integer;LPage$Stroke;)V
+analysis.ResourceInspector public inventory ()Z
+analysis.ResourceInspector public jpeg (Ljava/lang/Object;IILjava/util/function/Supplier;)V
+analysis.ResourceInspector public outsideBand (DDDD)Z
+analysis.ResourceInspector public path (LPage$Shape;ZLjava/lang/Integer;Ljava/lang/Integer;LPage$Stroke;)V
+analysis.ResourceInspector public path (LPage$Shape;ZLjava/lang/Integer;Ljava/lang/Integer;LPage$Stroke;Ljava/lang/Integer;Ljava/lang/Integer;)V
+analysis.ResourceInspector public pixels (II[I)V
+analysis.ResourceInspector public pixels (II[IZ)V
+analysis.ResourceInspector public printPaint (ZLPage$Screen;)V
+analysis.ResourceInspector public processPixels (LPage$ProcessImage;)V
+analysis.ResourceInspector public resource (Ljava/lang/String;Ljava/lang/String;)V
+analysis.ResourceInspector public restore ()V
+analysis.ResourceInspector public samples (IILjava/util/function/IntUnaryOperator;Z)V
+analysis.ResourceInspector public save ()V
+analysis.ResourceInspector public shade (LPage$Gradient;)V
+analysis.ResourceInspector public shadingResource ()V
+analysis.ResourceInspector public static inspect (LDocumentJob$Source;Ljava/util/function/Supplier;)Ljava/lang/String;
+analysis.ResourceInspector public symbol (Ljava/lang/Object;ILPage$Shape;ZI)V
+analysis.ResourceInspector public symbol (Ljava/lang/Object;ILPage$Shape;ZILjava/lang/Integer;)V
+analysis.ResourceInspector public text (Ljava/lang/String;Ljava/lang/String;DDDI)V
+analysis.ResourceInspector public text (Ljava/lang/String;Ljava/lang/String;DDDILjava/lang/Integer;)V
+analysis.ResourceInspector public transform (DDDDDD)V
+analysis.StudySink implements java.util.function.Consumer
+analysis.StudySink interface
+analysis.StudySink public beginSide (II)V
+analysis.StudySink public maximumRows ()I
+analysis.StudySink public metrics (Lanalysis/PageMetrics;)V
+analysis.StudySink public strip (II[I)V
+analysis.TextIndex class
+analysis.TextIndex extends java.lang.Record
+analysis.TextIndex public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Z)V
+analysis.TextIndex public equals (Ljava/lang/Object;)Z
+analysis.TextIndex public group ()Ljava/lang/String;
+analysis.TextIndex public hashCode ()I
+analysis.TextIndex public heading ()Ljava/lang/String;
+analysis.TextIndex public spans ()Ljava/util/List;
+analysis.TextIndex public static of (Lstructure/Structure;)Lanalysis/TextIndex;
+analysis.TextIndex public text ()Ljava/lang/String;
+analysis.TextIndex public toString ()Ljava/lang/String;
+analysis.TextIndex public truncated ()Z
+analysis.TextIndex public viewerJson (I)Ljava/lang/String;
+analysis.TextIndex$Box class
+analysis.TextIndex$Box extends java.lang.Record
+analysis.TextIndex$Box public <init> (IIII)V
+analysis.TextIndex$Box public bottom ()I
+analysis.TextIndex$Box public equals (Ljava/lang/Object;)Z
+analysis.TextIndex$Box public hashCode ()I
+analysis.TextIndex$Box public left ()I
+analysis.TextIndex$Box public right ()I
+analysis.TextIndex$Box public toString ()Ljava/lang/String;
+analysis.TextIndex$Box public top ()I
+analysis.TextIndex$Builder class
+analysis.TextIndex$Builder extends java.lang.Object
+analysis.TextIndex$Builder public <init> ()V
+analysis.TextIndex$Builder public add (Ljava/lang/String;Lanalysis/TextIndex$Box;)V
+analysis.TextIndex$Builder public build ()Lanalysis/TextIndex;
+analysis.TextIndex$Span class
+analysis.TextIndex$Span extends java.lang.Record
+analysis.TextIndex$Span public <init> (IILanalysis/TextIndex$Box;)V
+analysis.TextIndex$Span public box ()Lanalysis/TextIndex$Box;
+analysis.TextIndex$Span public end ()I
+analysis.TextIndex$Span public equals (Ljava/lang/Object;)Z
+analysis.TextIndex$Span public hashCode ()I
+analysis.TextIndex$Span public start ()I
+analysis.TextIndex$Span public toString ()Ljava/lang/String;
+desktop.CcittStrip class
+desktop.CcittStrip extends java.lang.Object
+desktop.CcittStrip public static read ([BIIIZII)Ljava/awt/image/BufferedImage;
+desktop.CmykPress class
+desktop.CmykPress extends pdf.PressPdf
+desktop.CmykPress protected convert (I)I
+desktop.CmykPress protected jpeg ([BIILjava/io/OutputStream;)V
+desktop.CmykPress protected pixels ([ILjava/io/OutputStream;)V
+desktop.CmykPress public <init> ([B)V
+desktop.CmykPress public vt1 (Ljava/io/OutputStream;[BLpdf/PressPdf$Settings;JLjava/util/List;)Lpdf/PdfDocument;
+desktop.CmykPress public x4 (Ljava/io/OutputStream;[BLpdf/PressPdf$Settings;J)Lpdf/PdfDocument;
+desktop.DocumentImageReader class
+desktop.DocumentImageReader extends javax.imageio.ImageReader
+desktop.DocumentImageReader protected <init> (Ljavax/imageio/spi/ImageReaderSpi;)V
+desktop.DocumentImageReader protected static layout (Ljavax/imageio/ImageReadParam;IILjavax/imageio/ImageTypeSpecifier;JLjava/awt/Rectangle;Ljava/awt/Rectangle;)Ljava/awt/Dimension;
+desktop.DocumentImageReader protected static resolution (Ljavax/imageio/ImageReadParam;)I
+desktop.DocumentReadParam class
+desktop.DocumentReadParam extends javax.imageio.ImageReadParam
+desktop.DocumentReadParam public <init> ()V
+desktop.DocumentReadParam public getDpi ()I
+desktop.DocumentReadParam public setDpi (I)V
+desktop.Jpeg class
+desktop.Jpeg extends java.lang.Object
+desktop.Jpeg public static image ([BIII)Ljava/awt/image/BufferedImage;
+desktop.Jpeg public static samples ([BIIII)[B
+desktop.PageComparison class
+desktop.PageComparison extends java.lang.Object
+desktop.PageComparison public static compare (LPage;LPage;Ldesktop/PageComparison$Options;)Ldesktop/PageComparison$Difference;
+desktop.PageComparison$Box class
+desktop.PageComparison$Box extends java.lang.Record
+desktop.PageComparison$Box public <init> (IIII)V
+desktop.PageComparison$Box public equals (Ljava/lang/Object;)Z
+desktop.PageComparison$Box public hashCode ()I
+desktop.PageComparison$Box public height ()I
+desktop.PageComparison$Box public toString ()Ljava/lang/String;
+desktop.PageComparison$Box public width ()I
+desktop.PageComparison$Box public x ()I
+desktop.PageComparison$Box public y ()I
+desktop.PageComparison$Difference class
+desktop.PageComparison$Difference extends java.lang.Record
+desktop.PageComparison$Difference public <init> (ZZIILdesktop/PageComparison$Box;)V
+desktop.PageComparison$Difference public bounds ()Ldesktop/PageComparison$Box;
+desktop.PageComparison$Difference public changedPixels ()I
+desktop.PageComparison$Difference public comparedPixels ()I
+desktop.PageComparison$Difference public equals (Ljava/lang/Object;)Z
+desktop.PageComparison$Difference public hashCode ()I
+desktop.PageComparison$Difference public identical ()Z
+desktop.PageComparison$Difference public sizeChanged ()Z
+desktop.PageComparison$Difference public structureChanged ()Z
+desktop.PageComparison$Difference public toString ()Ljava/lang/String;
+desktop.PageComparison$Options class
+desktop.PageComparison$Options extends java.lang.Record
+desktop.PageComparison$Options public <init> (IILjava/util/List;)V
+desktop.PageComparison$Options public dpi ()I
+desktop.PageComparison$Options public equals (Ljava/lang/Object;)Z
+desktop.PageComparison$Options public hashCode ()I
+desktop.PageComparison$Options public ignore ()Ljava/util/List;
+desktop.PageComparison$Options public static DEFAULT Ldesktop/PageComparison$Options;
+desktop.PageComparison$Options public toString ()Ljava/lang/String;
+desktop.PageComparison$Options public tolerance ()I
+desktop.PolygonRasterizer class
+desktop.PolygonRasterizer extends raster.ScanConverter
+desktop.PolygonRasterizer protected <init> (Ljava/awt/image/BufferedImage;DDDLraster/ScanConverter$Window;)V
+desktop.PolygonRasterizer public fill (Lraster/ScanConverter$Segments;ZI)Z
+desktop.PolygonRasterizer public fill (Ljava/awt/geom/Path2D$Double;I)Z
+desktop.PolygonRasterizer public line (DDDDDZZI)Z
+desktop.PolygonRasterizer public sampled (Lraster/ScanConverter$Segments;DDI)Z
+desktop.PolygonRasterizer public sampled (Ljava/awt/Shape;DDI)Z
+desktop.PolygonRasterizer public static forImage (Ljava/awt/image/BufferedImage;DDD)Ldesktop/PolygonRasterizer;
+desktop.PolygonRasterizer public static opacity (I)I
+desktop.PrintRaster class
+desktop.PrintRaster extends java.lang.Object
+desktop.PrintRaster public static bands (LPage;III)Lraster/RasterPage$BandReader;
+desktop.PrintRaster public static pixels (DI)I
+desktop.PrintRaster$Session class
+desktop.PrintRaster$Session extends java.lang.Object
+desktop.PrintRaster$Session implements analysis.JobAnalyzer$Raster
+desktop.PrintRaster$Session public <init> ()V
+desktop.PrintRaster$Session public bands (LPage;III)Lraster/RasterPage$BandReader;
+desktop.PrintRaster$Session public read (LPage;IIILraster/RasterPage$BandSink;)V
+desktop.SrgbProfile class
+desktop.SrgbProfile extends java.lang.Object
+desktop.SrgbProfile public static MAX_PROFILE I
+desktop.SrgbProfile public static verified ([B)[B
+fo.FoTarget class
+fo.FoTarget extends java.lang.Object
+fo.FoTarget implements DocumentJob$Target
+fo.FoTarget public <init> (Ljava/io/Writer;)V
+fo.FoTarget public <init> (Ljava/io/Writer;Z)V
+fo.FoTarget public abort ()V
+fo.FoTarget public accept (LPage;)V
+fo.FoTarget public begin (LDocumentJob$Limits;)V
+fo.FoTarget public capabilities ()LDocumentJob$Capabilities;
+fo.FoTarget public finish ()V
+font.TrueTypeControl class
+font.TrueTypeControl extends font.TrueTypeProgram
+font.TrueTypeControl public static prepare ([BIIIIIIII)Lfont/TrueTypeControl$Prepared;
+font.TrueTypeControl$Prepared class
+font.TrueTypeControl$Prepared extends java.lang.Record
+font.TrueTypeControl$Prepared public <init> ([II)V
+font.TrueTypeControl$Prepared public cutIn ()I
+font.TrueTypeControl$Prepared public equals (Ljava/lang/Object;)Z
+font.TrueTypeControl$Prepared public hashCode ()I
+font.TrueTypeControl$Prepared public toString ()Ljava/lang/String;
+font.TrueTypeControl$Prepared public values ()[I
+font.TrueTypeGrid class
+font.TrueTypeGrid extends font.TrueTypeProgram
+font.TrueTypeGrid public static fit ([BIILfont/TrueTypeControl$Prepared;ID[I[I[II)Lfont/TrueTypeGrid$Fitted;
+font.TrueTypeGrid$Fitted class
+font.TrueTypeGrid$Fitted extends java.lang.Record
+font.TrueTypeGrid$Fitted public <init> ([D[D)V
+font.TrueTypeGrid$Fitted public equals (Ljava/lang/Object;)Z
+font.TrueTypeGrid$Fitted public hashCode ()I
+font.TrueTypeGrid$Fitted public toString ()Ljava/lang/String;
+font.TrueTypeGrid$Fitted public x ()[D
+font.TrueTypeGrid$Fitted public x (I)D
+font.TrueTypeGrid$Fitted public y ()[D
+font.TrueTypeGrid$Fitted public y (I)D
+font.Type1CharStringReader class
+font.Type1CharStringReader extends java.lang.Object
+font.Type1CharStringReader public <init> ([BI)V
+font.Type1CharStringReader public advance ()Z
+font.Type1CharStringReader public next ()Lfont/Type1CharStringReader$Token;
+font.Type1CharStringReader public number ()Z
+font.Type1CharStringReader public value ()I
+font.Type1CharStringReader$Token class
+font.Type1CharStringReader$Token extends java.lang.Record
+font.Type1CharStringReader$Token public <init> (ZI)V
+font.Type1CharStringReader$Token public equals (Ljava/lang/Object;)Z
+font.Type1CharStringReader$Token public hashCode ()I
+font.Type1CharStringReader$Token public number ()Z
+font.Type1CharStringReader$Token public toString ()Ljava/lang/String;
+font.Type1CharStringReader$Token public value ()I
+font.UnicodeCmap class
+font.UnicodeCmap extends java.lang.Object
+font.UnicodeCmap implements java.lang.AutoCloseable
+font.UnicodeCmap public <init> ([B)V
+font.UnicodeCmap public <init> ([BLMemoryBudget;)V
+font.UnicodeCmap public close ()V
+font.UnicodeCmap public glyph (I)I
+font.UnicodeCmap public static decodeBytes ([B[I)V
+font.VariationStore class
+font.VariationStore extends java.lang.Object
+font.VariationStore public <init> ([B[DZ)V
+font.VariationStore public blendWeights (I)[D
+font.VariationStore public delta (I)D
+pdf.PdfDocument class
+pdf.PdfDocument extends java.lang.Object
+pdf.PdfDocument implements DocumentJob$Target
+pdf.PdfDocument public <init> (Ljava/io/OutputStream;[B)V
+pdf.PdfDocument public <init> (Ljava/io/OutputStream;[B[B[BJ)V
+pdf.PdfDocument public <init> (Ljava/io/OutputStream;[B[B[BJLjava/lang/String;)V
+pdf.PdfDocument public abort ()V
+pdf.PdfDocument public accept (LPage;)V
+pdf.PdfDocument public begin (LDocumentJob$Limits;)V
+pdf.PdfDocument public bookmark (ILjava/lang/String;I)V
+pdf.PdfDocument public capabilities ()LDocumentJob$Capabilities;
+pdf.PdfDocument public finish ()V
+pdf.PdfDocument public static MAX_DESCRIPTION_CHARS I
+pdf.PdfObjects class
+pdf.PdfObjects extends java.lang.Object
+pdf.PdfObjects public <init> (Ljava/io/OutputStream;[B[BJIZ)V
+pdf.PdfObjects public count ()J
+pdf.PdfObjects public finish (Lpdf/PdfObjects$Duplex;)V
+pdf.PdfObjects public hasPages ()Z
+pdf.PdfObjects public object (ILjava/lang/String;)V
+pdf.PdfObjects public page (I)V
+pdf.PdfObjects public reserve ()I
+pdf.PdfObjects public stream (Ljava/lang/String;[B)I
+pdf.PdfObjects public streamBuffer (Ljava/io/ByteArrayOutputStream;)Lpdf/PdfObjects$Limited;
+pdf.PdfObjects$Duplex class
+pdf.PdfObjects$Duplex extends java.lang.Enum
+pdf.PdfObjects$Duplex public static DuplexFlipLongEdge Lpdf/PdfObjects$Duplex;
+pdf.PdfObjects$Duplex public static DuplexFlipShortEdge Lpdf/PdfObjects$Duplex;
+pdf.PdfObjects$Duplex public static Simplex Lpdf/PdfObjects$Duplex;
+pdf.PdfObjects$Duplex public static valueOf (Ljava/lang/String;)Lpdf/PdfObjects$Duplex;
+pdf.PdfObjects$Duplex public static values ()[Lpdf/PdfObjects$Duplex;
+pdf.PdfObjects$Limited class
+pdf.PdfObjects$Limited extends java.io.OutputStream
+pdf.PdfObjects$Limited public ascii (Ljava/lang/String;)V
+pdf.PdfObjects$Limited public flush ()V
+pdf.PdfObjects$Limited public write (I)V
+pdf.PdfObjects$Limited public write ([BII)V
+pdf.PdfRecord class
+pdf.PdfRecord extends java.lang.Record
+pdf.PdfRecord public <init> (IIILjava/util/Map;)V
+pdf.PdfRecord public document ()I
+pdf.PdfRecord public equals (Ljava/lang/Object;)Z
+pdf.PdfRecord public firstPage ()I
+pdf.PdfRecord public hashCode ()I
+pdf.PdfRecord public lastPage ()I
+pdf.PdfRecord public metadata ()Ljava/util/Map;
+pdf.PdfRecord public toString ()Ljava/lang/String;
+pdf.PdfShading class
+pdf.PdfShading extends java.lang.Object
+pdf.PdfShading public static dictionary (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;)Ljava/lang/String;
+pdf.PressPdf class
+pdf.PressPdf extends java.lang.Object
+pdf.PressPdf protected <init> ([B[B)V
+pdf.PressPdf protected convert (I)I
+pdf.PressPdf protected jpeg ([BIILjava/io/OutputStream;)V
+pdf.PressPdf protected pixels ([ILjava/io/OutputStream;)V
+pdf.PressPdf public vt1 (Ljava/io/OutputStream;[BLpdf/PressPdf$Settings;JLjava/util/List;)Lpdf/PdfDocument;
+pdf.PressPdf public x4 (Ljava/io/OutputStream;[BLpdf/PressPdf$Settings;J)Lpdf/PdfDocument;
+pdf.PressPdf$Settings class
+pdf.PressPdf$Settings extends java.lang.Record
+pdf.PressPdf$Settings public <init> (Ljava/lang/String;Ljava/lang/String;DD)V
+pdf.PressPdf$Settings public bleed ()D
+pdf.PressPdf$Settings public condition ()Ljava/lang/String;
+pdf.PressPdf$Settings public equals (Ljava/lang/Object;)Z
+pdf.PressPdf$Settings public hashCode ()I
+pdf.PressPdf$Settings public title ()Ljava/lang/String;
+pdf.PressPdf$Settings public toString ()Ljava/lang/String;
+pdf.PressPdf$Settings public trimInset ()D
+pdf.RasterExport class
+pdf.RasterExport extends java.lang.Record
+pdf.RasterExport public <init> (III)V
+pdf.RasterExport public <init> (IIILraster/RasterPage$Jpeg;Lraster/RasterPage$TextPainter;)V
+pdf.RasterExport public equals (Ljava/lang/Object;)Z
+pdf.RasterExport public hashCode ()I
+pdf.RasterExport public height ()I
+pdf.RasterExport public jpeg ()Lraster/RasterPage$Jpeg;
+pdf.RasterExport public pdf (LPage;Ljava/io/OutputStream;)V
+pdf.RasterExport public png (LPage;Ljava/io/OutputStream;)V
+pdf.RasterExport public rows ()I
+pdf.RasterExport public text ()Lraster/RasterPage$TextPainter;
+pdf.RasterExport public toString ()Ljava/lang/String;
+pdf.RasterExport public width ()I
+print.IppPrinter class
+print.IppPrinter extends java.lang.Object
+print.IppPrinter public <init> (Ljava/net/URI;)V
+print.IppPrinter public capabilities ()Lprint/IppPrinter$Capabilities;
+print.IppPrinter public print (Ljava/nio/file/Path;Lprint/IppPrinter$Format;)Lprint/IppPrinter$Receipt;
+print.IppPrinter$Capabilities class
+print.IppPrinter$Capabilities extends java.lang.Record
+print.IppPrinter$Capabilities public <init> (ZZLjava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;)V
+print.IppPrinter$Capabilities public acceptsJobs ()Z
+print.IppPrinter$Capabilities public equals (Ljava/lang/Object;)Z
+print.IppPrinter$Capabilities public formats ()Ljava/util/Set;
+print.IppPrinter$Capabilities public hashCode ()I
+print.IppPrinter$Capabilities public printJob ()Z
+print.IppPrinter$Capabilities public rasterDpi ()Ljava/util/Set;
+print.IppPrinter$Capabilities public rasterTypes ()Ljava/util/Set;
+print.IppPrinter$Capabilities public sides ()Ljava/util/Set;
+print.IppPrinter$Capabilities public toString ()Ljava/lang/String;
+print.IppPrinter$Format class
+print.IppPrinter$Format extends java.lang.Enum
+print.IppPrinter$Format public static PDF Lprint/IppPrinter$Format;
+print.IppPrinter$Format public static PWG_RASTER Lprint/IppPrinter$Format;
+print.IppPrinter$Format public static valueOf (Ljava/lang/String;)Lprint/IppPrinter$Format;
+print.IppPrinter$Format public static values ()[Lprint/IppPrinter$Format;
+print.IppPrinter$Receipt class
+print.IppPrinter$Receipt extends java.lang.Record
+print.IppPrinter$Receipt public <init> (III)V
+print.IppPrinter$Receipt public equals (Ljava/lang/Object;)Z
+print.IppPrinter$Receipt public hashCode ()I
+print.IppPrinter$Receipt public jobId ()I
+print.IppPrinter$Receipt public jobState ()I
+print.IppPrinter$Receipt public statusCode ()I
+print.IppPrinter$Receipt public toString ()Ljava/lang/String;
+print.Pcl5e class
+print.Pcl5e extends java.lang.Object
+print.Pcl5e implements DocumentJob$Target
+print.Pcl5e public <init> (Ljava/io/OutputStream;Lprint/SheetPlan;ILjava/util/Map;)V
+print.Pcl5e public abort ()V
+print.Pcl5e public accept (LPage;)V
+print.Pcl5e public begin (LDocumentJob$Limits;)V
+print.Pcl5e public capabilities ()LDocumentJob$Capabilities;
+print.Pcl5e public finish ()V
+print.PwgRaster class
+print.PwgRaster extends java.lang.Object
+print.PwgRaster implements DocumentJob$Target
+print.PwgRaster public <init> (Ljava/io/OutputStream;ILprint/PwgRaster$Color;)V
+print.PwgRaster public abort ()V
+print.PwgRaster public accept (LPage;)V
+print.PwgRaster public begin (LDocumentJob$Limits;)V
+print.PwgRaster public capabilities ()LDocumentJob$Capabilities;
+print.PwgRaster public finish ()V
+print.PwgRaster$Color class
+print.PwgRaster$Color extends java.lang.Enum
+print.PwgRaster$Color public static SGRAY Lprint/PwgRaster$Color;
+print.PwgRaster$Color public static SRGB Lprint/PwgRaster$Color;
+print.PwgRaster$Color public static valueOf (Ljava/lang/String;)Lprint/PwgRaster$Color;
+print.PwgRaster$Color public static values ()[Lprint/PwgRaster$Color;
+print.SheetPlan class
+print.SheetPlan extends java.lang.Record
+print.SheetPlan public <init> (Ljava/util/List;)V
+print.SheetPlan public equals (Ljava/lang/Object;)Z
+print.SheetPlan public hashCode ()I
+print.SheetPlan public pages ()I
+print.SheetPlan public physicalSheets ()J
+print.SheetPlan public sheets ()Ljava/util/List;
+print.SheetPlan public toString ()Ljava/lang/String;
+print.SheetPlan public writeCsv (Ljava/lang/Appendable;Ljava/util/Set;)V
+print.SheetPlan$Builder class
+print.SheetPlan$Builder extends java.lang.Object
+print.SheetPlan$Builder public <init> ()V
+print.SheetPlan$Builder public build ()Lprint/SheetPlan;
+print.SheetPlan$Builder public eject ()V
+print.SheetPlan$Builder public page (Lprint/SheetPlan$Media;)V
+print.SheetPlan$Builder public place (Lprint/SheetPlan$Media;DD)Lprint/SheetPlan$Position;
+print.SheetPlan$Media class
+print.SheetPlan$Media extends java.lang.Record
+print.SheetPlan$Media public <init> (Lprint/SheetPlan$Sides;II)V
+print.SheetPlan$Media public copies ()I
+print.SheetPlan$Media public equals (Ljava/lang/Object;)Z
+print.SheetPlan$Media public hashCode ()I
+print.SheetPlan$Media public sides ()Lprint/SheetPlan$Sides;
+print.SheetPlan$Media public static DEFAULT Lprint/SheetPlan$Media;
+print.SheetPlan$Media public toString ()Ljava/lang/String;
+print.SheetPlan$Media public tray ()I
+print.SheetPlan$Position class
+print.SheetPlan$Position extends java.lang.Record
+print.SheetPlan$Position public <init> (IZ)V
+print.SheetPlan$Position public back ()Z
+print.SheetPlan$Position public equals (Ljava/lang/Object;)Z
+print.SheetPlan$Position public hashCode ()I
+print.SheetPlan$Position public number ()I
+print.SheetPlan$Position public toString ()Ljava/lang/String;
+print.SheetPlan$Sheet class
+print.SheetPlan$Sheet extends java.lang.Record
+print.SheetPlan$Sheet public <init> (IILprint/SheetPlan$Sides;II)V
+print.SheetPlan$Sheet public back ()I
+print.SheetPlan$Sheet public copies ()I
+print.SheetPlan$Sheet public equals (Ljava/lang/Object;)Z
+print.SheetPlan$Sheet public front ()I
+print.SheetPlan$Sheet public hashCode ()I
+print.SheetPlan$Sheet public sides ()Lprint/SheetPlan$Sides;
+print.SheetPlan$Sheet public toString ()Ljava/lang/String;
+print.SheetPlan$Sheet public tray ()I
+print.SheetPlan$Sides class
+print.SheetPlan$Sides extends java.lang.Enum
+print.SheetPlan$Sides public static DUPLEX Lprint/SheetPlan$Sides;
+print.SheetPlan$Sides public static SIMPLEX Lprint/SheetPlan$Sides;
+print.SheetPlan$Sides public static TUMBLE Lprint/SheetPlan$Sides;
+print.SheetPlan$Sides public static valueOf (Ljava/lang/String;)Lprint/SheetPlan$Sides;
+print.SheetPlan$Sides public static values ()[Lprint/SheetPlan$Sides;
+raster.FaxDecoder class
+raster.FaxDecoder extends java.lang.Object
+raster.FaxDecoder public <init> (Lraster/FaxDecoder$Mode;)V
+raster.FaxDecoder public <init> (Lraster/FaxDecoder$Mode;LMemoryBudget;)V
+raster.FaxDecoder public decode ([BIII)[I
+raster.FaxDecoder$Mode class
+raster.FaxDecoder$Mode extends java.lang.Enum
+raster.FaxDecoder$Mode public static GROUP3 Lraster/FaxDecoder$Mode;
+raster.FaxDecoder$Mode public static GROUP4 Lraster/FaxDecoder$Mode;
+raster.FaxDecoder$Mode public static MIXED Lraster/FaxDecoder$Mode;
+raster.FaxDecoder$Mode public static valueOf (Ljava/lang/String;)Lraster/FaxDecoder$Mode;
+raster.FaxDecoder$Mode public static values ()[Lraster/FaxDecoder$Mode;
+raster.PortableJpegDecoder class
+raster.PortableJpegDecoder extends java.lang.Object
+raster.PortableJpegDecoder public <init> ()V
+raster.PortableJpegDecoder public <init> (LMemoryBudget;)V
+raster.PortableJpegDecoder public decode ([BIIII)[B
+raster.RasterPage class
+raster.RasterPage extends java.lang.Object
+raster.RasterPage implements Page$Canvas
+raster.RasterPage implements Page$Pen
+raster.RasterPage implements raster.ScanConverter$Segments
+raster.RasterPage public band ()LPage$Canvas$Band;
+raster.RasterPage public clip (LPage$Shape;Z)V
+raster.RasterPage public close ()V
+raster.RasterPage public currentSegment ([D)I
+raster.RasterPage public curve (DDDDDD)V
+raster.RasterPage public glyph (LPage$Shape;ZI)V
+raster.RasterPage public graphic (LPage$Shape;ZLjava/lang/Integer;Ljava/lang/Integer;LPage$Stroke;)V
+raster.RasterPage public inventory ()Z
+raster.RasterPage public isDone ()Z
+raster.RasterPage public jpeg (Ljava/lang/Object;IILjava/util/function/Supplier;)V
+raster.RasterPage public line (DD)V
+raster.RasterPage public move (DD)V
+raster.RasterPage public next ()V
+raster.RasterPage public outsideBand (DDDD)Z
+raster.RasterPage public path (LPage$Shape;ZLjava/lang/Integer;Ljava/lang/Integer;LPage$Stroke;)V
+raster.RasterPage public path (LPage$Shape;ZLjava/lang/Integer;Ljava/lang/Integer;LPage$Stroke;Ljava/lang/Integer;Ljava/lang/Integer;)V
+raster.RasterPage public pixels (II[I)V
+raster.RasterPage public pixels (II[IZ)V
+raster.RasterPage public printPaint (ZLPage$Screen;)V
+raster.RasterPage public processPixels (LPage$ProcessImage;)V
+raster.RasterPage public resource (Ljava/lang/String;Ljava/lang/String;)V
+raster.RasterPage public restore ()V
+raster.RasterPage public samples (IILjava/util/function/IntUnaryOperator;Z)V
+raster.RasterPage public save ()V
+raster.RasterPage public shade (LPage$Gradient;)V
+raster.RasterPage public shadingResource ()V
+raster.RasterPage public static bandRows (IIII)I
+raster.RasterPage public static render (LPage;II)[I
+raster.RasterPage public static renderBands (LPage;IIILraster/RasterPage$BandSink;)V
+raster.RasterPage public static renderBands (LPage;IIILraster/RasterPage$Jpeg;Lraster/RasterPage$TextPainter;Lraster/RasterPage$BandSink;)V
+raster.RasterPage public static rgba (LPage;II)Ljava/lang/String;
+raster.RasterPage public static rgba (LPage;IILraster/RasterPage$Jpeg;Lraster/RasterPage$TextPainter;)Ljava/lang/String;
+raster.RasterPage public static rgbaBand (LPage;IIIILraster/RasterPage$Jpeg;Lraster/RasterPage$TextPainter;)Ljava/lang/String;
+raster.RasterPage public symbol (Ljava/lang/Object;ILPage$Shape;ZI)V
+raster.RasterPage public symbol (Ljava/lang/Object;ILPage$Shape;ZILjava/lang/Integer;)V
+raster.RasterPage public text (Ljava/lang/String;Ljava/lang/String;DDDI)V
+raster.RasterPage public text (Ljava/lang/String;Ljava/lang/String;DDDILjava/lang/Integer;)V
+raster.RasterPage public transform (DDDDDD)V
+raster.RasterPage$BandBuffer class
+raster.RasterPage$BandBuffer extends java.lang.Object
+raster.RasterPage$BandBuffer public <init> ()V
+raster.RasterPage$BandBuffer public read (LPage;IIILraster/RasterPage$Jpeg;Lraster/RasterPage$TextPainter;Lraster/RasterPage$BandSink;)V
+raster.RasterPage$BandReader class
+raster.RasterPage$BandReader extends java.lang.Object
+raster.RasterPage$BandReader public <init> (LPage;III)V
+raster.RasterPage$BandReader public <init> (LPage;IIILraster/RasterPage$Jpeg;Lraster/RasterPage$TextPainter;)V
+raster.RasterPage$BandReader public fits (III)Z
+raster.RasterPage$BandReader public packed (IILraster/RasterPage$BandReader$PixelBlock;)V
+raster.RasterPage$BandReader public read (II)Ljava/lang/String;
+raster.RasterPage$BandReader public readArgb (IILraster/RasterPage$BandSink;)V
+raster.RasterPage$BandReader public static emitPacked ([IIILraster/RasterPage$BandReader$PixelBlock;)V
+raster.RasterPage$BandReader public stream (IILjava/util/function/Consumer;)V
+raster.RasterPage$BandReader$PixelBlock interface
+raster.RasterPage$BandReader$PixelBlock public put (IIIIIIIIII)V
+raster.RasterPage$BandSink interface
+raster.RasterPage$BandSink public accept (II[I)V
+raster.RasterPage$Jpeg interface
+raster.RasterPage$Jpeg public decode ([BII)[I
+raster.RasterPage$TextPainter interface
+raster.RasterPage$TextPainter public draw (Ljava/lang/String;Ljava/lang/String;DIDDDDDD)Lraster/RasterPage$Tile;
+raster.RasterPage$Tile class
+raster.RasterPage$Tile extends java.lang.Record
+raster.RasterPage$Tile public <init> (IIII[I)V
+raster.RasterPage$Tile public argb ()[I
+raster.RasterPage$Tile public equals (Ljava/lang/Object;)Z
+raster.RasterPage$Tile public hashCode ()I
+raster.RasterPage$Tile public height ()I
+raster.RasterPage$Tile public toString ()Ljava/lang/String;
+raster.RasterPage$Tile public width ()I
+raster.RasterPage$Tile public x ()I
+raster.RasterPage$Tile public y ()I
+raster.RasterTarget class
+raster.RasterTarget extends java.lang.Object
+raster.RasterTarget implements DocumentJob$Target
+raster.RasterTarget public <init> (DLraster/RasterPage$Jpeg;Lraster/RasterPage$TextPainter;Lraster/RasterTarget$Consumer;)V
+raster.RasterTarget public <init> (DLraster/RasterPage$Jpeg;Lraster/RasterPage$TextPainter;Lraster/RasterTarget$Consumer;LMemoryBudget;)V
+raster.RasterTarget public abort ()V
+raster.RasterTarget public accept (LPage;)V
+raster.RasterTarget public begin (LDocumentJob$Limits;)V
+raster.RasterTarget public capabilities ()LDocumentJob$Capabilities;
+raster.RasterTarget public finish ()V
+raster.RasterTarget$Consumer interface
+raster.RasterTarget$Consumer public band (IIIII[I)V
+raster.ScanConverter class
+raster.ScanConverter extends java.lang.Object
+raster.ScanConverter protected <init> (Ljava/util/function/Supplier;IIIIDDDZLraster/ScanConverter$Window;)V
+raster.ScanConverter protected height I
+raster.ScanConverter protected offset I
+raster.ScanConverter protected scale D
+raster.ScanConverter protected stride I
+raster.ScanConverter protected tx D
+raster.ScanConverter protected ty D
+raster.ScanConverter protected width I
+raster.ScanConverter protected window Lraster/ScanConverter$Window;
+raster.ScanConverter public <init> ([III)V
+raster.ScanConverter public fill (Lraster/ScanConverter$Segments;ZI)Z
+raster.ScanConverter public line (DDDDDZZI)Z
+raster.ScanConverter public sampled (Lraster/ScanConverter$Segments;DDI)Z
+raster.ScanConverter public static opacity (I)I
+raster.ScanConverter$Segments interface
+raster.ScanConverter$Segments public currentSegment ([D)I
+raster.ScanConverter$Segments public isDone ()Z
+raster.ScanConverter$Segments public next ()V
+raster.ScanConverter$Segments public static CLOSE I
+raster.ScanConverter$Segments public static CUBIC I
+raster.ScanConverter$Segments public static LINE I
+raster.ScanConverter$Segments public static MOVE I
+raster.ScanConverter$Window class
+raster.ScanConverter$Window extends java.lang.Object
+raster.ScanConverter$Window protected bottom I
+raster.ScanConverter$Window protected left I
+raster.ScanConverter$Window protected right I
+raster.ScanConverter$Window protected top I
+raster.ScanConverter$Window public <init> ()V
+raster.ScanConverter$Window public reset (II)V
+raster.ScanConverter$Window public row (I)Z
+structure.Structure class
+structure.Structure extends java.lang.Record
+structure.Structure public <init> (Lstructure/Structure$Order;Ljava/util/List;)V
+structure.Structure public equals (Ljava/lang/Object;)Z
+structure.Structure public hashCode ()I
+structure.Structure public nodes ()Ljava/util/List;
+structure.Structure public order ()Lstructure/Structure$Order;
+structure.Structure public static NONE Lstructure/Structure;
+structure.Structure public static mapped (Ljava/util/List;)Lstructure/Structure;
+structure.Structure public toString ()Ljava/lang/String;
+structure.Structure public units ()J
+structure.Structure$Node class
+structure.Structure$Node extends java.lang.Record
+structure.Structure$Node public <init> (Ljava/lang/String;Lstructure/Structure$Role;Lstructure/Structure$Origin;Ljava/lang/String;Ljava/util/List;)V
+structure.Structure$Node public children ()Ljava/util/List;
+structure.Structure$Node public equals (Ljava/lang/Object;)Z
+structure.Structure$Node public hashCode ()I
+structure.Structure$Node public id ()Ljava/lang/String;
+structure.Structure$Node public origin ()Lstructure/Structure$Origin;
+structure.Structure$Node public role ()Lstructure/Structure$Role;
+structure.Structure$Node public text ()Ljava/lang/String;
+structure.Structure$Node public toString ()Ljava/lang/String;
+structure.Structure$Order class
+structure.Structure$Order extends java.lang.Enum
+structure.Structure$Order public static READING Lstructure/Structure$Order;
+structure.Structure$Order public static SOURCE Lstructure/Structure$Order;
+structure.Structure$Order public static UNAVAILABLE Lstructure/Structure$Order;
+structure.Structure$Order public static valueOf (Ljava/lang/String;)Lstructure/Structure$Order;
+structure.Structure$Order public static values ()[Lstructure/Structure$Order;
+structure.Structure$Origin class
+structure.Structure$Origin extends java.lang.Enum
+structure.Structure$Origin public static EXPLICIT Lstructure/Structure$Origin;
+structure.Structure$Origin public static INFERRED Lstructure/Structure$Origin;
+structure.Structure$Origin public static MAPPED Lstructure/Structure$Origin;
+structure.Structure$Origin public static valueOf (Ljava/lang/String;)Lstructure/Structure$Origin;
+structure.Structure$Origin public static values ()[Lstructure/Structure$Origin;
+structure.Structure$Role class
+structure.Structure$Role extends java.lang.Enum
+structure.Structure$Role public static CELL Lstructure/Structure$Role;
+structure.Structure$Role public static DOCUMENT Lstructure/Structure$Role;
+structure.Structure$Role public static FIGURE Lstructure/Structure$Role;
+structure.Structure$Role public static HEADING Lstructure/Structure$Role;
+structure.Structure$Role public static PARAGRAPH Lstructure/Structure$Role;
+structure.Structure$Role public static ROW Lstructure/Structure$Role;
+structure.Structure$Role public static RUN Lstructure/Structure$Role;
+structure.Structure$Role public static SECTION Lstructure/Structure$Role;
+structure.Structure$Role public static TABLE Lstructure/Structure$Role;
+structure.Structure$Role public static UNKNOWN Lstructure/Structure$Role;
+structure.Structure$Role public static valueOf (Ljava/lang/String;)Lstructure/Structure$Role;
+structure.Structure$Role public static values ()[Lstructure/Structure$Role;
+svg.Png class
+svg.Png extends java.lang.Object
+svg.Png public static encode (IILjava/util/function/IntUnaryOperator;)[B
+svg.Png public static size (II)I
+svg.SvgTarget class
+svg.SvgTarget extends java.lang.Object
+svg.SvgTarget implements DocumentJob$Target
+svg.SvgTarget public <init> (LMemoryBudget;Lsvg/SvgTarget$Output;)V
+svg.SvgTarget public <init> (Lsvg/SvgTarget$Output;)V
+svg.SvgTarget public abort ()V
+svg.SvgTarget public accept (LPage;)V
+svg.SvgTarget public begin (LDocumentJob$Limits;)V
+svg.SvgTarget public capabilities ()LDocumentJob$Capabilities;
+svg.SvgTarget public finish ()V
+svg.SvgTarget$Output interface
+svg.SvgTarget$Output public page (ILjava/lang/String;)V
