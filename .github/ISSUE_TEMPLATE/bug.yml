@@ -1,0 +1,29 @@
+name: Document processing defect
+description: Reproduce a problem in a shared module, provider or integration
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Report vulnerabilities privately](https://github.com/carstenartur/document-core/blob/main/SECURITY.md).
+        Use synthetic data. Omit customer documents, proprietary fonts and private logs.
+  - type: input
+    id: environment
+    attributes:
+      label: BOM version or commit, affected modules and runtime
+      description: Include the JDK or browser version, OS and provider IDs if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce this?
+      description: Share a minimal page or plugin, the invocation and any limits, resolution or color settings.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Include the failing page, diagnostic or relevant specification section if available.
+    validations:
+      required: true

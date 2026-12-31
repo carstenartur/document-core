@@ -99,7 +99,7 @@ public final class Preflight implements StudySink {
                 || paperHeight>0 && Math.abs(side.height()-paperHeight)>.5) errors.add("\"PAPER\"");
         if (allowed!=null && (metrics.truncated() || !allowed.containsAll(metrics.spots()))) errors.add("\"SPOT\"");
         if (c.appearance()==PrintJob.Appearance.BLANK && (blanks.equals("reject")
-                || blanks.equals("even-only") && side.number()%2==1)) errors.add("\"BLANK\"");
+                || blanks.equals("even-only") && side.number()%2!=0)) errors.add("\"BLANK\"");
         if (address!=null && (!occupied || address.x()>width-address.width() || address.y()>height-address.height()))
             errors.add("\"ADDRESS\"");
         if (noFallback && metrics.substitution()) errors.add("\"SUBSTITUTION\"");

@@ -9,6 +9,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -22,27 +24,72 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Test libraries and stage only public modules
+      - name: Check release preparation and project invariants
         run: |
-          python3 scripts/test_architecture.py
-          mvn -B -ntp -Pdistribution clean install
-          python3 scripts/stage.py
-          bash scripts/check-consumer.sh
-      - name: Compile the independently built provider to JavaScript and Wasm GC
+          python3 -m unittest discover -s scripts
+          python3 scripts/release_check.py
+      - name: Measure all libraries and stage only public modules
+        id: version
         run: |
-          mvn -B -ntp -f examples/external-writer/pom.xml package
-          mvn -B -ntp -f examples/teavm.xml org.apache.maven.plugins:maven-dependency-plugin:3.11.0:build-classpath -Dmdep.outputFile="$PWD/target/toolchain"
+          mvn -B -ntp -Pquality,distribution clean install
+          python3 scripts/metrics.py
+          python3 scripts/stage.py --allow-snapshot
+          python3 scripts/sbom.py
           version=$(basename target/repository/io/github/carstenartur/document-parent/*)
-          bash examples/external-writer/check-browser.sh "document-core/target/document-core-$version.jar" examples/external-writer/target/external-writer-1.0.jar "$(cat target/toolchain)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" != *-SNAPSHOT ]]; then echo "release=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Verify isolated Maven consumers
+        run: bash scripts/check-consumer.sh
+      - name: Compile the independently built provider to JavaScript and Wasm GC
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mvn -B -ntp -f examples/external-writer/pom.xml -Ddocument.version="$VERSION" package
+          mvn -B -ntp -f examples/teavm.xml org.apache.maven.plugins:maven-dependency-plugin:3.11.0:build-classpath -Dmdep.outputFile="$PWD/target/toolchain"
+          bash examples/external-writer/check-browser.sh "document-core/target/document-core-$VERSION.jar" examples/external-writer/target/external-writer-1.0.jar "$(cat target/toolchain)"
+      - name: Upload code quality reports and CycloneDX inventory
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: code-quality
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            target/cpd.xml
+            target/document-core.cdx.json
+            document-*/target/spotbugsXml.xml
+            document-*/target/surefire-reports/*.txt
+            document-tests/target/site/jacoco-aggregate/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: metrics
+          path: target/metrics/
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: maven-repository
           path: target/repository/
           retention-days: 7
           if-no-files-found: error
-  publish:
+  badges:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'carstenartur/document-core'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: document-core-metrics
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: metrics
+          path: ${{ runner.temp }}/metrics
+      - run: bash scripts/publish-metrics.sh
+  publish:
+    needs: verify
+    if: needs.verify.outputs.release == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'carstenartur/document-core'
     permissions:
       contents: write
     runs-on: ubuntu-24.04

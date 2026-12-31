@@ -34,6 +34,22 @@ class PreflightTest {
         assertThrows(IllegalArgumentException.class,()->ColorReview.candidates(job,Double.NaN));
     }
 
+    @Test void evenOnlyPermitsBlankBacksAndFlagsBlankFronts() {
+        var config=new Properties();
+        config.setProperty("blank","even-only");
+        var blank=new PrintJob.Coverage(PrintJob.Appearance.BLANK,0,0,Map.of(),"RGB_ESTIMATE");
+        for (int page:List.of(1,2)) {
+            var check=new Preflight(config,72);
+            check.beginSide(2,2);
+            check.metrics(new PageMetrics(0,0,0,List.of(),false,false));
+            check.strip(0,2,new int[]{-1,-1,-1,-1});
+            check.accept(new PrintJob.Side(page,2,2,new PrintJob.Resources(0,0,0,0,0,List.of()),
+                    blank,0,0,List.of()));
+            assertEquals(page==1,check.failed());
+            assertEquals(page==1,check.json().contains("\"BLANK\""));
+        }
+    }
+
     @Test void flagsDeviceAndContentRulesAndReportsInk() {
         var config=new Properties();
         config.putAll(Map.of("minFontPt","6","minStrokePt",".2","minImagePpi","200","widthPt","612",

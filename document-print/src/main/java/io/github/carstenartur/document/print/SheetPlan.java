@@ -88,7 +88,8 @@ public record SheetPlan(List<Sheet> sheets) {
             Objects.requireNonNull(media);
             if (!(width > 0 && height > 0 && Double.isFinite(width) && Double.isFinite(height)))
                 throw new IllegalArgumentException("Invalid paper dimensions");
-            if (pending != null && (width != frontWidth || height != frontHeight)) eject();
+            if (pending != null && (Double.compare(width, frontWidth) != 0
+                    || Double.compare(height, frontHeight) != 0)) eject();
             boolean back = media.equals(pending);
             append(media);
             frontWidth = width;

@@ -4,3 +4,10 @@ target/
 .project
 .settings/
 __pycache__/
+release.properties
+pom.xml.releaseBackup
+pom.xml.tag
+pom.xml.next
+pom.xml.branch
+pom.xml.backupVersions
+pom.xml.versionsBackup
