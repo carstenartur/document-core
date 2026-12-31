@@ -2,6 +2,7 @@ package io.github.carstenartur.document.svg;
 
 import io.github.carstenartur.document.MemoryBudget;
 import io.github.carstenartur.document.Page;
+import io.github.carstenartur.document.PageTransform;
 import io.github.carstenartur.document.Page.*;
 import java.io.IOException;
 import java.util.ArrayDeque;
@@ -14,8 +15,8 @@ final class SvgCanvas implements Page.Canvas, Page.Pen {
     private final StringBuilder xml = new StringBuilder();
     private final MemoryBudget memory;
     private final MemoryBudget.Lease text;
-    private record State(double a,double b,double c,double d,double e,double f,int clips) {}
-    private State m=new State(1,0,0,1,0,0,0);
+    private record State(PageTransform transform, int clips) {}
+    private State m=new State(PageTransform.IDENTITY,0);
     private final ArrayDeque<State> stack=new ArrayDeque<>();
     private int id;
     private final IdentityHashMap<Object,Integer> symbols=new IdentityHashMap<>();
@@ -47,7 +48,8 @@ final class SvgCanvas implements Page.Canvas, Page.Pen {
         }
     }
     private String matrix() {
-        return "matrix("+num(m.a)+" "+num(m.b)+" "+num(m.c)+" "+num(m.d)+" "+num(m.e)+" "+num(m.f)+")";
+        var t=m.transform;
+        return "matrix("+num(t.a())+" "+num(t.b())+" "+num(t.c())+" "+num(t.d())+" "+num(t.e())+" "+num(t.f())+")";
     }
     String finish() {
         if(!stack.isEmpty())throw new IllegalStateException("Unbalanced SVG state");
@@ -69,8 +71,7 @@ final class SvgCanvas implements Page.Canvas, Page.Pen {
         m=old;
     }
     public void transform(double a,double b,double c,double d,double e,double f) {
-        m=new State(m.a*a+m.c*b,m.b*a+m.d*b,m.a*c+m.c*d,m.b*c+m.d*d,
-                m.a*e+m.c*f+m.e,m.b*e+m.d*f+m.f,m.clips);
+        m=new State(m.transform.concatenate(a,b,c,d,e,f),m.clips);
     }
     public void move(double x,double y){ add("M"+num(x)+" "+num(y)); }
     public void line(double x,double y){ add("L"+num(x)+" "+num(y)); }
@@ -90,7 +91,7 @@ final class SvgCanvas implements Page.Canvas, Page.Pen {
         shape(s);
         if(evenOdd)add(" clip-rule=\"evenodd\"");
         add("/></clipPath></defs><g clip-path=\"url(#c"+n+")\">");
-        m=new State(m.a,m.b,m.c,m.d,m.e,m.f,m.clips+1);
+        m=new State(m.transform,m.clips+1);
     }
     private void paint(String key,Integer color) {
         if(color==null){ add(" "+key+"=\"none\""); return; }
@@ -189,7 +190,7 @@ final class SvgCanvas implements Page.Canvas, Page.Pen {
             ref=++id;
             add("<defs><g id='j"+ref+"'>");
             var saved=m;
-            m=new State(1,0,0,1,0,0,0);
+            m=new State(PageTransform.IDENTITY,0);
             image("jpeg",w,h,raw,true);
             m=saved;
             add("</g></defs><use href='#j"+ref+"' transform='"+matrix()+"'/>");

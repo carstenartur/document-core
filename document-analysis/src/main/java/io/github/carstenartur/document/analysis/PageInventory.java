@@ -2,6 +2,7 @@
 package io.github.carstenartur.document.analysis;
 
 import io.github.carstenartur.document.Page;
+import io.github.carstenartur.document.PageTransform;
 import io.github.carstenartur.document.analysis.PrintJob.*;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -13,12 +14,8 @@ import java.util.function.Supplier;
 
 /** Count display operations once, outside raster strip replay. Coordinates are page points. */
 final class PageInventory implements Page.Canvas {
-    private record Transform(double a, double b, double c, double d, double x, double y) {
-        double sx() { return Math.hypot(a,b); }
-        double sy() { return Math.hypot(c,d); }
-    }
-    private Transform m = new Transform(1,0,0,1,0,0);
-    private final ArrayDeque<Transform> stack = new ArrayDeque<>();
+    private PageTransform m = PageTransform.IDENTITY;
+    private final ArrayDeque<PageTransform> stack = new ArrayDeque<>();
     private final Set<String> settings = new LinkedHashSet<>();
     List<String> settings() { return List.copyOf(settings); }
     private final Set<String> fonts = new LinkedHashSet<>();
@@ -55,8 +52,7 @@ final class PageInventory implements Page.Canvas {
     @Override public void save() { stack.push(m); }
     @Override public void restore() { m = stack.pop(); }
     @Override public void transform(double a,double b,double c,double d,double x,double y) {
-        m = new Transform(m.a*a+m.c*b,m.b*a+m.d*b,m.a*c+m.c*d,m.b*c+m.d*d,
-                m.a*x+m.c*y+m.x,m.b*x+m.d*y+m.y);
+        m = m.concatenate(a,b,c,d,x,y);
     }
     @Override public void clip(Page.Shape shape, boolean evenOdd) {
         clipDepth=Math.max(clipDepth,Math.min(65,stack.size()+1));
@@ -64,16 +60,21 @@ final class PageInventory implements Page.Canvas {
     @Override public void path(Page.Shape shape,boolean evenOdd,Integer fill,Integer ink,Page.Stroke stroke) {
         swatch(fill);
         swatch(ink);
-        if (ink!=null && stroke!=null) thinnest=Math.min(thinnest,stroke.width()*Math.min(m.sx(),m.sy()));
-        if (ink != null && stroke != null && stroke.width()*Math.min(m.sx(),m.sy()) < .25)
-            flag(Severity.WARNING,"HAIRLINE","Stroke below 0.25 pt on a transformed axis");
+        if (ink!=null && stroke!=null) {
+            double width=stroke.width()*Math.min(m.xAxisLength(),m.yAxisLength());
+            thinnest=Math.min(thinnest,width);
+            if (width<.25) flag(Severity.WARNING,"HAIRLINE","Stroke below 0.25 pt on a transformed axis");
+        }
         paths++;
     }
     @Override public void text(String family,String value,double size,double x,double y,int paint) {
         resource("font",family);
         swatch(paint);
-        if (!value.isEmpty()) smallestText=Math.min(smallestText,size*m.sy());
-        if (!value.isEmpty() && size*m.sy() < 5) flag(Severity.WARNING,"SMALL_TEXT","Text below 5 pt");
+        if (!value.isEmpty()) {
+            double height=size*m.yAxisLength();
+            smallestText=Math.min(smallestText,height);
+            if (height<5) flag(Severity.WARNING,"SMALL_TEXT","Text below 5 pt");
+        }
         text++;
     }
     @Override public void resource(String type,String value) {
@@ -106,16 +107,16 @@ final class PageInventory implements Page.Canvas {
     }
     @Override public void shade(Page.Gradient gradient) { shadingResource(); }
     @Override public void shadingResource() { gradients++; }
-    @Override public void pixels(int w,int h,int[] argb) { image(w,h,m.sx(),m.sy()); }
+    @Override public void pixels(int w,int h,int[] argb) { image(w,h,m.xAxisLength(),m.yAxisLength()); }
     @Override public void pixels(int w,int h,int[] argb,boolean interpolate) { pixels(w,h,argb); }
     @Override public void samples(int w,int h,IntUnaryOperator source,boolean interpolate) {
-        image(w,h,m.sx(),m.sy());
+        image(w,h,m.xAxisLength(),m.yAxisLength());
     }
     @Override public void processPixels(Page.ProcessImage input) {
-        image(input.pixelWidth(),input.pixelHeight(),m.sx(),m.sy());
+        image(input.pixelWidth(),input.pixelHeight(),m.xAxisLength(),m.yAxisLength());
     }
     @Override public void jpeg(Object key,int w,int h,Supplier<byte[]> data) {
-        image(w,h,m.sx()*w,m.sy()*h);
+        image(w,h,m.xAxisLength()*w,m.yAxisLength()*h);
     }
     @Override public void printPaint(boolean overprint,Page.Screen screen) {
         if (overprint) {

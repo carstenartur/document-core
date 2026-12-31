@@ -1,6 +1,7 @@
 package io.github.carstenartur.document.raster;
 
 import io.github.carstenartur.document.Page;
+import io.github.carstenartur.document.PageTransform;
 import java.io.IOException;
 import io.github.carstenartur.document.MemoryBudget;
 import java.util.ArrayDeque;
@@ -26,25 +27,25 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
     }
     private TextPainter painter;
     private final ArrayDeque<State> stack = new ArrayDeque<>();
-    private record State(double a,double b,double c,double d,double e,double f,
-                         int left,int top,int right,int bottom,int ql,int qt,int qr,int qb) {}
-    private State m;
+    private record Clip(int left,int top,int right,int bottom,int ql,int qt,int qr,int qb) {}
     private record Paint(boolean overprint,Page.Screen screen){}
-    private final Paint[] paints=new Paint[65];
+    private record State(PageTransform transform, Clip clip, Paint paint, short[] mask) {}
+    private PageTransform m;
+    private Clip clip;
     private Paint paint;
     private int firstRow;
     private int pageRows;
     @Override public Band band(){
-        return new Band(width,pageRows,firstRow,height,m.left,m.right,m.top,m.bottom);
+        return new Band(width,pageRows,firstRow,height,clip.left,clip.right,clip.top,clip.bottom);
     }
 
     @Override public boolean outsideBand(double x0,double y0,double x1,double y1) {
         // Decline rotated/skewed windows and let point() reject extreme coordinates.
-        if (m.b!=0 || m.c!=0) return false;
-        double a=m.d*y0+m.f, b=m.d*y1+m.f;
-        if (!(Math.abs(m.a*x0+m.e)<1e7 && Math.abs(m.a*x1+m.e)<1e7
+        if (m.b()!=0 || m.c()!=0) return false;
+        double a=m.d()*y0+m.f(), b=m.d()*y1+m.f();
+        if (!(Math.abs(m.a()*x0+m.e())<1e7 && Math.abs(m.a()*x1+m.e())<1e7
                 && Math.abs(a)<1e7 && Math.abs(b)<1e7)) return false;
-        return Math.max(a,b)<m.top-1 || Math.min(a,b)>m.bottom+1;
+        return Math.max(a,b)<clip.top-1 || Math.min(a,b)>clip.bottom+1;
     }
 
     @Override public void printPaint(boolean overprint,Page.Screen screen){
@@ -66,7 +67,6 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
         }
         return out;
     }
-    private final short[][] clips=new short[65][];
     private short[] strokeMask,spareClip;
     private final double[] strokeVertices=new double[1024];
     private static final int MASK_BYTES = 32_000_000;
@@ -101,7 +101,8 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
 
     private void replay(Page page,int fullHeight,int top,int rows) throws IOException {
         Arrays.fill(pixels,0xffffffff);
-        m=new State(width/page.width(),0,0,fullHeight/page.height(),0,-top,0,0,width,rows,0,0,width*4,rows*4);
+        m=new PageTransform(width/page.width(),0,0,fullHeight/page.height(),0,-top);
+        clip=new Clip(0,0,width,rows,0,0,width*4,rows*4);
         firstRow=top;
         pageRows=fullHeight;
         paint=null;
@@ -302,17 +303,15 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
 
     @Override public void save() {
         if(stack.size()>=64) throw new IllegalArgumentException("Graphics stack limit");
-        paints[stack.size()]=paint;
-        clips[stack.size()]=scan.clip;
-        stack.push(m);
+        stack.push(new State(m,clip,paint,scan.clip));
     }
 
     @Override public void restore() {
-        m=stack.pop();
-        paint=paints[stack.size()];
-        paints[stack.size()]=null;
-        short[] previous=clips[stack.size()];
-        clips[stack.size()]=null;
+        var state=stack.pop();
+        m=state.transform;
+        clip=state.clip;
+        paint=state.paint;
+        short[] previous=state.mask;
         if(scan.clip!=null && previous!=scan.clip){
             maskBytes-=2L*pixels.length;
             spareClip=scan.clip;
@@ -324,23 +323,22 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
     private static int sample(double position){return (int)Math.ceil(position*4-.5);}
 
     private void bounds() {
-        scan.ql=m.ql;
-        scan.qr=m.qr;
-        scan.qt=m.qt;
-        scan.qb=m.qb;
-        scan.window.left=m.left;
-        scan.window.right=m.right;
-        scan.window.top=m.top;
-        scan.window.bottom=m.bottom;
+        scan.ql=clip.ql;
+        scan.qr=clip.qr;
+        scan.qt=clip.qt;
+        scan.qb=clip.qb;
+        scan.window.left=clip.left;
+        scan.window.right=clip.right;
+        scan.window.top=clip.top;
+        scan.window.bottom=clip.bottom;
     }
 
     @Override public void transform(double a,double b,double c,double d,double e,double f) {
-        m=new State(m.a*a+m.c*b,m.b*a+m.d*b,m.a*c+m.c*d,m.b*c+m.d*d,
-                m.a*e+m.c*f+m.e,m.b*e+m.d*f+m.f,m.left,m.top,m.right,m.bottom,m.ql,m.qt,m.qr,m.qb);
+        m=m.concatenate(a,b,c,d,e,f);
     }
 
     private void point(int at,double x,double y) {
-        double u=m.a*x+m.c*y+m.e,v=m.b*x+m.d*y+m.f;
+        double u=m.x(x,y),v=m.y(x,y);
         if (!(Math.abs(u)<1e7 && Math.abs(v)<1e7)) throw new IllegalArgumentException("Invalid path");
         points[at]=u;
         points[at+1]=-v;
@@ -391,22 +389,22 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
                       || ScanConverter.same(points[j+1],points[k+1]) && ScanConverter.same(points[k],points[l])))
                 {maskClip(evenOdd);return;}
         }
-        int l=Math.max(m.ql,sample(Math.min(points[0],points[12])));
-        int r=Math.min(m.qr,sample(Math.max(points[0],points[12])));
-        int t=Math.max(m.qt,sample(-Math.max(points[1],points[13])));
-        int b=Math.min(m.qb,sample(-Math.min(points[1],points[13])));
+        int l=Math.max(clip.ql,sample(Math.min(points[0],points[12])));
+        int r=Math.min(clip.qr,sample(Math.max(points[0],points[12])));
+        int t=Math.max(clip.qt,sample(-Math.max(points[1],points[13])));
+        int b=Math.min(clip.qb,sample(-Math.min(points[1],points[13])));
         setClipBounds(l,t,r,b);
     }
 
     private void setClipBounds(int l,int t,int r,int b){
-        m=new State(m.a,m.b,m.c,m.d,m.e,m.f,l>>2,t>>2,(r+3)>>2,(b+3)>>2,l,t,r,b);
+        clip=new Clip(l>>2,t>>2,(r+3)>>2,(b+3)>>2,l,t,r,b);
         bounds();
     }
 
     private void maskClip(boolean evenOdd){
         // A cubic lies inside the convex hull of its control points. Cull clips
         // outside the strip before allocating or walking a full coverage mask.
-        int left=m.right,right=m.left,top=m.bottom,bottom=m.top;
+        int left=clip.right,right=clip.left,top=clip.bottom,bottom=clip.top;
         for(int j=0;j<count;j++){
             int end=6*j+(kinds[j]==CLOSE?0:kinds[j]==CUBIC?6:2);
             for(int i=6*j;i<end;i+=2){
@@ -418,26 +416,26 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
         }
         // Preserve the intersection in both representations so a following
         // rectangular clip cannot reopen an empty mask in another strip.
-        int l=Math.max(m.ql,left*4),t=Math.max(m.qt,top*4);
-        int r=Math.min(m.qr,right*4),b=Math.min(m.qb,bottom*4);
+        int l=Math.max(clip.ql,left*4),t=Math.max(clip.qt,top*4);
+        int r=Math.min(clip.qr,right*4),b=Math.min(clip.qb,bottom*4);
         setClipBounds(l,t,r,b);
-        if(m.left>=m.right || m.top>=m.bottom)return;
-        spend((long)(m.right-m.left)*(m.bottom-m.top)+count);
+        if(clip.left>=clip.right || clip.top>=clip.bottom)return;
+        spend((long)(clip.right-clip.left)*(clip.bottom-clip.top)+count);
         if(maskBytes+2L*pixels.length>MASK_BYTES)throw new IllegalArgumentException("Clip memory limit");
         short[] mask=spareClip;
         spareClip=null;
         if(mask==null)mask=new short[pixels.length];
-        else for(int row=m.top;row<m.bottom;row++)
-            Arrays.fill(mask,row*width+m.left,row*width+m.right,(short)0);
+        else for(int row=clip.top;row<clip.bottom;row++)
+            Arrays.fill(mask,row*width+clip.left,row*width+clip.right,(short)0);
         scan.collect=mask;
         try {
             if(!scan.fill(this,evenOdd,0))throw new UnsupportedOperationException("Complex clip limit");
         } finally { scan.collect=null; }
         if(scan.clip!=null){
-            for(int row=m.top;row<m.bottom;row++)
-                for(int i=row*width+m.left;i<row*width+m.right;i++)mask[i]&=scan.clip[i];
+            for(int row=clip.top;row<clip.bottom;row++)
+                for(int i=row*width+clip.left;i<row*width+clip.right;i++)mask[i]&=scan.clip[i];
         }
-        if(scan.clip==null || stack.size()>0 && clips[stack.size()-1]==scan.clip)
+        if(scan.clip==null || !stack.isEmpty() && stack.peek().mask==scan.clip)
             maskBytes+=2L*pixels.length;
         else spareClip=scan.clip;
         scan.clip=mask;
@@ -446,10 +444,10 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
     private void blend(int at,int color){
         int alpha=color>>>24;
         int mask=scan.clip==null?65535:scan.clip[at]&65535;
-        if(((m.ql|m.qt|m.qr|m.qb)&3)!=0){
+        if(((clip.ql|clip.qt|clip.qr|clip.qb)&3)!=0){
             int x=(at%width)*4,y=(at/width)*4;
-            int lo=Math.max(0,m.ql-x),hi=Math.min(4,m.qr-x);
-            int top=Math.max(0,m.qt-y),bottom=Math.min(4,m.qb-y);
+            int lo=Math.max(0,clip.ql-x),hi=Math.min(4,clip.qr-x);
+            int top=Math.max(0,clip.qt-y),bottom=Math.min(4,clip.qb-y);
             if(lo>=hi || top>=bottom)return;
             mask&=((1<<hi)-(1<<lo))*0x1111;
             mask&=(1<<(4*bottom))-(1<<(4*top));
@@ -466,7 +464,7 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
         // Zero width requests the thinnest device mark. The print preview
         // samples four times per axis, so one sample is a quarter pixel.
         if(ink!=null && stroke.width()==0){
-            double scale=Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d));
+            double scale=Math.max(m.xAxisLength(),m.yAxisLength());
             if(scale>0)stroke=new Page.Stroke(.25/scale,stroke.cap(),stroke.join(),stroke.miter(),
                     stroke.dash(),stroke.phase());
         }
@@ -476,7 +474,7 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
     }
 
     @Override public void path(Page.Shape shape,boolean evenOdd,Integer fill,Integer ink,Page.Stroke stroke){
-        if(m.left>=m.right || m.top>=m.bottom)return;
+        if(clip.left>=clip.right || clip.top>=clip.bottom)return;
         trace(shape);
         double x0=Double.POSITIVE_INFINITY,x1=-x0,y0=x0,y1=x1;
         for(int j=0;j<count;j++) for(int i=6*j;i<6*j+(kinds[j]==CLOSE?0:kinds[j]==CUBIC?6:2);i+=2){
@@ -484,11 +482,11 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
             y0=Math.min(y0,-points[i+1]);y1=Math.max(y1,-points[i+1]);
         }
         if(x0>x1)return;
-        double scale=Math.hypot(m.a,m.b)+Math.hypot(m.c,m.d);
+        double scale=m.xAxisLength()+m.yAxisLength();
         double margin=2+(ink==null?0:scale*stroke.width()*Math.max(2,stroke.join()==0?stroke.miter():2));
-        if(x1+margin<m.left || x0-margin>m.right || y1+margin<m.top || y0-margin>m.bottom)return;
-        double areaWidth=Math.max(0,Math.min(m.right,x1+1)-Math.max(m.left,x0-1));
-        double areaHeight=Math.max(0,Math.min(m.bottom,y1+1)-Math.max(m.top,y0-1));
+        if(x1+margin<clip.left || x0-margin>clip.right || y1+margin<clip.top || y0-margin>clip.bottom)return;
+        double areaWidth=Math.max(0,Math.min(clip.right,x1+1)-Math.max(clip.left,x0-1));
+        double areaHeight=Math.max(0,Math.min(clip.bottom,y1+1)-Math.max(clip.top,y0-1));
         spend((long)(areaWidth*areaHeight)+count);
         if(!scan.conservative && paint==null && fill!=null && fill>>>24==255){
             if(!scan.fill(this,evenOdd,fill))throw new UnsupportedOperationException("Unsupported portable fill");
@@ -502,7 +500,7 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
         if(ink!=null){
             beginMask();
             try {
-                var outline=new StrokeOutline(stroke,Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)),strokeVertices,this::polygon);
+                var outline=new StrokeOutline(stroke,Math.max(m.xAxisLength(),m.yAxisLength()),strokeVertices,this::polygon);
                 shape.trace(outline);
                 outline.finish();
             } finally { scan.collect=null; }
@@ -573,23 +571,23 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
 
     private void sampleImage(int w,int h,int[] argb,java.util.function.IntUnaryOperator source,
                              boolean interpolate)throws IOException{
-        double det=m.a*m.d-m.b*m.c;
+        double det=m.determinant();
         if(w<1 || h<1 || (long)w*h>100_000_000 || !Double.isFinite(det) || det==0)
             throw new IOException("Invalid raster geometry");
-        int left=Math.max(m.left,(int)Math.floor(m.e+Math.min(0,m.a)+Math.min(0,m.c)));
-        int right=Math.min(m.right,(int)Math.ceil(m.e+Math.max(0,m.a)+Math.max(0,m.c)));
-        int top=Math.max(m.top,(int)Math.floor(m.f+Math.min(0,m.b)+Math.min(0,m.d)));
-        int bottom=Math.min(m.bottom,(int)Math.ceil(m.f+Math.max(0,m.b)+Math.max(0,m.d)));
+        int left=Math.max(clip.left,(int)Math.floor(m.e()+Math.min(0,m.a())+Math.min(0,m.c())));
+        int right=Math.min(clip.right,(int)Math.ceil(m.e()+Math.max(0,m.a())+Math.max(0,m.c())));
+        int top=Math.max(clip.top,(int)Math.floor(m.f()+Math.min(0,m.b())+Math.min(0,m.d())));
+        int bottom=Math.min(clip.bottom,(int)Math.ceil(m.f()+Math.max(0,m.b())+Math.max(0,m.d())));
         if(left>=right || top>=bottom)return;
         spend((long)(right-left)*(bottom-top));
         for(int y=top;y<bottom;y++)for(int x=left;x<right;x++){
-            double dx=x+.5-m.e,dy=y+.5-m.f;
-            double u=(m.d*dx-m.c*dy)/det,v=(m.a*dy-m.b*dx)/det;
+            double dx=x+.5-m.e(),dy=y+.5-m.f();
+            double u=(m.d()*dx-m.c()*dy)/det,v=(m.a()*dy-m.b()*dx)/det;
             if(u>=0 && u<1 && v>=0 && v<1){
                 int at=(int)(v*h)*w+(int)(u*w),i=y*width+x;
                 int src=argb!=null?argb[at]:interpolate?bilinear(source,w,h,u*w-.5,v*h-.5):source.applyAsInt(at);
-                if(argb!=null && argb==decoded && m.b==0 && m.c==0 && Math.abs(m.a)<w && Math.abs(m.d)<h)
-                    src=average(argb,w,h,u*w,v*h,w/Math.abs(m.a),h/Math.abs(m.d));
+                if(argb!=null && argb==decoded && m.b()==0 && m.c()==0 && Math.abs(m.a())<w && Math.abs(m.d())<h)
+                    src=average(argb,w,h,u*w,v*h,w/Math.abs(m.a()),h/Math.abs(m.d()));
                 blend(i,src);
             }
         }
@@ -634,14 +632,14 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
         double dx=coords.get(radial?3:2)-x0,dy=coords.get(radial?4:3)-y0;
         double radius=radial?coords.get(2):0;
         double size=radial?coords.get(5)-radius:dx*dx+dy*dy;
-        double det=m.a*m.d-m.b*m.c;
+        double det=m.determinant();
         if(radial && (dx!=0 || dy!=0) || size==0 || det==0 || !Double.isFinite(det))
             throw new UnsupportedOperationException("Unsupported gradient geometry");
-        if(m.left>=m.right || m.top>=m.bottom)return;
-        spend((long)(m.right-m.left)*(m.bottom-m.top));
-        for(int y=m.top;y<m.bottom;y++)for(int x=m.left;x<m.right;x++){
-            double u=x+.5-m.e,v=y+.5-m.f;
-            double px=(m.d*u-m.c*v)/det-x0,py=(m.a*v-m.b*u)/det-y0;
+        if(clip.left>=clip.right || clip.top>=clip.bottom)return;
+        spend((long)(clip.right-clip.left)*(clip.bottom-clip.top));
+        for(int y=clip.top;y<clip.bottom;y++)for(int x=clip.left;x<clip.right;x++){
+            double u=x+.5-m.e(),v=y+.5-m.f();
+            double px=(m.d()*u-m.c()*v)/det-x0,py=(m.a()*v-m.b()*u)/det-y0;
             double t=(radial?Math.hypot(px,py)-radius:px*dx+py*dy)/size;
             if(t<0 && !g.extendStart() || t>1 && !g.extendEnd())continue;
             int lo=0,hi=g.stops().size()-1;
@@ -664,14 +662,14 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
         if(painter==null || family.startsWith("Vertical"))
             throw new UnsupportedOperationException("Portable raster requires resolved text outlines");
         spend(1L+text.length());
-        var tile=painter.draw(family,text,size,color,m.a,m.b,m.c,m.d,m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f);
+        var tile=painter.draw(family,text,size,color,m.a(),m.b(),m.c(),m.d(),m.x(x,y),m.y(x,y));
         if(tile==null)throw new IOException("Text raster unavailable");
         if(tile.x<0 || tile.y<0 || tile.width<0 || tile.height<0 ||
                 tile.x>width-tile.width || tile.y>height-tile.height ||
                 (long)tile.width*tile.height!=tile.argb.length)throw new IOException("Invalid text raster bounds");
         spend(tile.argb.length);
-        for(int v=Math.max(m.top,tile.y);v<Math.min(m.bottom,tile.y+tile.height);v++){
-            for(int u=Math.max(m.left,tile.x);u<Math.min(m.right,tile.x+tile.width);u++){
+        for(int v=Math.max(clip.top,tile.y);v<Math.min(clip.bottom,tile.y+tile.height);v++){
+            for(int u=Math.max(clip.left,tile.x);u<Math.min(clip.right,tile.x+tile.width);u++){
                 int pixel=tile.argb[(v-tile.y)*tile.width+u-tile.x];
                 int at=v*width+u;
                 blend(at,pixel);
@@ -684,10 +682,10 @@ public final class RasterPage implements Page.Canvas, Page.Pen, ScanConverter.Se
     private int[] decoded,other;
     private int lastWidth,otherWidth;
     @Override public void jpeg(Object key,int w,int h,Supplier<byte[]> source) throws IOException {
-        if(m.e+Math.max(0,m.a*w)+Math.max(0,m.c*h)<=m.left ||
-                m.e+Math.min(0,m.a*w)+Math.min(0,m.c*h)>=m.right ||
-                m.f+Math.max(0,m.b*w)+Math.max(0,m.d*h)<=m.top ||
-                m.f+Math.min(0,m.b*w)+Math.min(0,m.d*h)>=m.bottom)return;
+        if(m.e()+Math.max(0,m.a()*w)+Math.max(0,m.c()*h)<=clip.left ||
+                m.e()+Math.min(0,m.a()*w)+Math.min(0,m.c()*h)>=clip.right ||
+                m.f()+Math.max(0,m.b()*w)+Math.max(0,m.d()*h)<=clip.top ||
+                m.f()+Math.min(0,m.b()*w)+Math.min(0,m.d()*h)>=clip.bottom)return;
         if(decoder==null)throw new UnsupportedOperationException("JPEG decoder required");
         if(w<=0 || h<=0 || (long)w*h>4_000_000)throw new IOException("JPEG raster limit");
         spend((long)w*h);
