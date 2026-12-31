@@ -3,18 +3,19 @@
 """Create a read-only release tree compatible with the standard Maven repository layout."""
 from architecture import ROOT, VERSION, EDGES, main as architecture
 from pathlib import Path
+import argparse
 import hashlib
 import re
 import shutil
-import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
 
-def stage(destination):
-    architecture()
-    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-(?:alpha|beta|rc)\.[0-9]+)?', VERSION):
+def stage(destination, allow_snapshot=False):
+    version = VERSION.removesuffix('-SNAPSHOT') if allow_snapshot else VERSION
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-(?:alpha|beta|rc)\.[0-9]+)?', version):
         raise ValueError(f'Expected an immutable release version, received {VERSION}')
+    architecture()
     files = {}
     for part in ('parent', 'bom', *EDGES):
         name = 'document-' + part
@@ -45,4 +46,8 @@ def stage(destination):
 
 
 if __name__ == '__main__':
-    stage(Path(sys.argv[1]) if len(sys.argv)==2 else ROOT/'target/repository')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('destination', type=Path, nargs='?', default=ROOT/'target/repository')
+    parser.add_argument('--allow-snapshot', action='store_true', help='allow local consumer verification')
+    args = parser.parse_args()
+    stage(args.destination, args.allow_snapshot)

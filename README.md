@@ -1,13 +1,28 @@
 # Document Core
 
-Document Core connects page sources to output writers in Java 21. A host
+**Java 21 libraries for streaming document pages, rendering and printing**
+
+[![Build](https://github.com/carstenartur/document-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/carstenartur/document-core/actions/workflows/ci.yml)
+[![Java 21](https://img.shields.io/badge/Java-21-27516d)](#build-from-source)
+[![Maven BOM](https://img.shields.io/badge/Maven_BOM-0.1.0--alpha.3-27516d)](#use-maven)
+[![License](https://img.shields.io/badge/license-MIT-147369)](LICENSE)
+[![SBOM](https://img.shields.io/badge/SBOM-CycloneDX_1.6-27516d)](docs/sbom.md)
+[![Cite](https://img.shields.io/badge/Cite-CFF_1.2.0-27516d)](CITATION.cff)
+
+[![JUnit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Ftests.json)](docs/metrics.md)
+[![Line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Flines.json)](docs/metrics.md)
+[![Branch coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Fbranches.json)](docs/metrics.md)
+[![CPD groups](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Fcpd.json)](docs/metrics.md)
+[![SpotBugs](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Fspotbugs.json)](docs/metrics.md)
+
+Document Core connects page sources to output plugins. A host
 can stream pages from [AFP](https://github.com/carstenartur/afp) or
 [JavaPostScript](https://github.com/carstenartur/JavaPostScript), generate
 its own pages, or add a format in a separate JAR. A program that only writes
 SVG needs two libraries, `document-core` and `document-svg`.
 
-[MIT license](LICENSE) · [Source history](PROVENANCE.md) ·
-[Migration from embedded copies](MIGRATION.md) · [Independent writer](examples/external-writer/README.md)
+[Maven setup](#use-maven) · [Write a page](#write-a-page) · [Module map](#choose-modules) ·
+[Plugin example](examples/external-writer/README.md) · [Migration](MIGRATION.md) · [Changelog](CHANGELOG.md)
 
 ## Build from source
 
@@ -18,10 +33,10 @@ without either interpreter checkout. The build targets Java 21.
 
 ## Use Maven
 
-This checkout targets `0.1.0-alpha.3`. For a local build, install it as
-above. For remote resolution, first check that the requested version has
-passed [publication](#release-process) on the `maven` branch. The example
-below configures that public, credential-free repository, imports the
+The example uses the published [`0.1.0-alpha.3` BOM](https://github.com/carstenartur/document-core/tree/maven/io/github/carstenartur/document-bom/0.1.0-alpha.3).
+For a local development build, install the checkout and substitute the
+version from the [parent POM](pom.xml). The example configures the public,
+credential-free repository, imports the
 [bill of materials](document-bom/pom.xml) and selects the two libraries
 for the example. Merge these sections into the application's POM.
 
@@ -183,31 +198,28 @@ them from arbitrary page content. Check later discoveries with `policy.check`
 before applying a conversion and propagate rejections. Per-job counts
 and bounded diagnostic samples record decisions without document text.
 
-## Release process
+## Quality and contributions
 
-Use the following checks from a fresh checkout for a distribution candidate.
-They require a Bash shell, Python 3 and a checkout path without spaces.
+[Code metrics](docs/metrics.md) cover all eleven libraries and include
+cross-module tests. The badges reflect the most recent successful
+`main` measurement. For raw counters and the measured commit, see
+[summary.json](https://github.com/carstenartur/document-core/blob/metrics/summary.json).
 
 ```sh
-python3 scripts/test_architecture.py
-mvn -B -ntp -Pdistribution clean install
-python3 scripts/stage.py
-bash scripts/check-consumer.sh
+python3 -m unittest discover -s scripts
+mvn -B -ntp -Pquality clean verify
+python3 scripts/architecture.py
+python3 scripts/metrics.py
 ```
 
-[Staging](scripts/stage.py) validates the [module boundaries](scripts/architecture.py),
-service entries, MIT notices and archives. It writes the parent, BOM and
-library POMs, binaries, sources and Javadoc with SHA-1, SHA-256 and SHA-512
-checksums to `target/repository`. The internal `document-tests` module
-stays out of the release. The [consumer check](scripts/check-consumer.sh)
-resolves the staged files in an empty Maven cache, runs an external writer
-and checks that an SVG consumer resolves exactly the expected two JARs.
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
+[Source history](PROVENANCE.md) · [Citation](CITATION.cff) · [MIT license](LICENSE)
 
-The [workflow](.github/workflows/ci.yml) also runs the browser example
-with Node 24. Pull requests verify the candidate. A successful push build
-on the upstream `main` branch supplies the verified artifact tree to the
-[publisher](scripts/publish.sh). It appends a new version to `maven`
-without rebuilding. Existing versions are skipped. To ship a correction,
-choose a new version for the parent, BOM and all modules, update the example
-and test the consumers against it. Check the publication job and verify
-remote resolution before updating downstream projects.
+## Release process
+
+The [release guide](docs/releasing.md) covers Maven Release Plugin
+preparation, a local tag checkout, isolated consumer tests and publication.
+Development snapshots stay local or in CI artifacts. A verified release on
+`main` supplies the exact staged files for the [Maven branch](https://github.com/carstenartur/document-core/tree/maven).
+The [CycloneDX inventory](docs/sbom.md) lists the binary checksums and
+dependencies for the build.

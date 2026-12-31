@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: Please cite Document Core and include the exact BOM version or commit used.
+type: software
+title: Document Core
+abstract: >-
+  Java libraries for streaming document pages, selecting input and output
+  providers, rendering pages and planning print jobs. AFP and JavaPostScript
+  share the page model and plugin interfaces.
+authors:
+  - family-names: Hammer
+    given-names: Carsten
+    orcid: "https://orcid.org/0009-0005-1047-6381"
+repository-code: "https://github.com/carstenartur/document-core"
+license: MIT
+keywords:
+  - Java
+  - document rendering
+  - print production
+  - plugin architecture
+  - PDF
+  - SVG
+  - XSL-FO
+  - PCL
+  - PWG Raster
+  - IPP
+  - TeaVM

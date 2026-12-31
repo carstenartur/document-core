@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Exercise the staged release without any sibling checkout or reactor resolution.
+# Exercise the staged build without any sibling checkout or reactor resolution.
 set -euo pipefail
 staged=$(realpath "${1:-target/repository}")
 case "$staged" in *' '*) echo "Use a path without spaces" >&2; exit 2;; esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 version=$(basename "$staged"/io/github/carstenartur/document-parent/*)
+snapshots=false
+if [[ "$version" == *-SNAPSHOT ]]; then snapshots=true; fi
 cp -R examples/external-writer "$tmp/client"
 cat > "$tmp/settings.xml" <<XML
 <settings><profiles><profile><id>candidate</id><repositories>
 <repository><id>candidate</id><url>file://$staged/</url>
-<releases><checksumPolicy>fail</checksumPolicy></releases><snapshots><enabled>false</enabled></snapshots></repository>
+<releases><checksumPolicy>fail</checksumPolicy></releases><snapshots><enabled>$snapshots</enabled><checksumPolicy>fail</checksumPolicy></snapshots></repository>
 </repositories></profile></profiles><activeProfiles><activeProfile>candidate</activeProfile></activeProfiles></settings>
 XML
 mvn -B -ntp -s "$tmp/settings.xml" -Dmaven.repo.local="$tmp/m2" -Ddocument.version="$version" \

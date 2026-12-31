@@ -30,9 +30,11 @@ public final class JobComparison {
     /** Optional checks supplement the display raster. Exclusions apply only to pixels. */
     public record Options(int dpi,List<? extends PixelRegion> ignore,boolean compareText,boolean compareResources) {
         public Options {
-            ignore=ignore.stream().map(PixelRegion::copyOf).toList();
             if (dpi<1 || dpi>1200 || ignore.size()>32)
                 throw new IllegalArgumentException("Invalid comparison options");
+            var boxes=new ArrayList<PixelRegion.Box>(ignore.size());
+            for (PixelRegion region:ignore) boxes.add(PixelRegion.copyOf(region));
+            ignore=List.copyOf(boxes);
         }
     }
 

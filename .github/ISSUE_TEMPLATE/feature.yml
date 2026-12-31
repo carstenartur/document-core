@@ -1,0 +1,22 @@
+name: Feature or provider proposal
+description: Describe a workflow and how to verify the result
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Which workflow needs this change?
+      description: Describe the source, target, runtime and current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How would we test it?
+      description: Give a synthetic example and the expected output. Omit customer data and licensed assets.
+    validations:
+      required: true
+  - type: textarea
+    id: integration
+    attributes:
+      label: Where could this fit?
+      description: Suggest a host, plugin or shared module and identify any new dependencies or permissions.

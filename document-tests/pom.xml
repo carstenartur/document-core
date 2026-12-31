@@ -3,7 +3,7 @@
   <parent>
     <groupId>io.github.carstenartur</groupId>
     <artifactId>document-parent</artifactId>
-    <version>0.1.0-alpha.3</version>
+    <version>0.1.0-alpha.4-SNAPSHOT</version>
   </parent>
   <artifactId>document-tests</artifactId>
   <properties>
@@ -12,17 +12,40 @@
     <maven.javadoc.skip>true</maven.javadoc.skip>
   </properties>
   <dependencies>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-core</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-render</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-analysis</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-pdf</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-svg</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-fo</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-print</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-pcl</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-pwg</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-ipp</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-desktop</artifactId><scope>test</scope></dependency>
+    <!-- These unpublished test fixtures use provided scope because JaCoCo
+         collects execution data but no classes from test-scope dependencies. -->
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-core</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-render</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-analysis</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-pdf</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-svg</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-fo</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-print</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-pcl</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-pwg</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-ipp</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-desktop</artifactId><scope>provided</scope></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.13.4</version><scope>test</scope></dependency>
   </dependencies>
+  <profiles>
+    <profile>
+      <id>quality</id>
+      <build><plugins>
+        <plugin>
+          <groupId>org.jacoco</groupId>
+          <artifactId>jacoco-maven-plugin</artifactId>
+          <executions>
+            <execution>
+              <id>coverage-report</id>
+              <phase>verify</phase>
+              <goals><goal>report-aggregate</goal></goals>
+              <configuration>
+                <formats><format>XML</format><format>HTML</format></formats>
+              </configuration>
+            </execution>
+          </executions>
+        </plugin>
+      </plugins></build>
+    </profile>
+  </profiles>
 </project>

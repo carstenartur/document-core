@@ -97,6 +97,23 @@ class AnalysisTest {
             assertFalse(PrintReports.analysis(result,72,price,format).contains("do not disclose"));
     }
 
+    @Test void comparisonOptionsSnapshotMutableMasks() {
+        var region=new PixelRegion() {
+            int left=1;
+            public int x() { return left; }
+            public int y() { return 2; }
+            public int width() { return 3; }
+            public int height() { return 4; }
+        };
+        var masks=new ArrayList<PixelRegion>();
+        masks.add(region);
+        var options=new JobComparison.Options(72,masks,false,false);
+        region.left=99;
+        masks.clear();
+        assertEquals(List.of(new PixelRegion.Box(1,2,3,4)),options.ignore());
+        assertThrows(UnsupportedOperationException.class,()->options.ignore().clear());
+    }
+
     @Test void masksAreAppliedToPixelsOnly() throws IOException {
         DocumentJob.Source a=s->s.accept(sample("a",0xff000000,4));
         DocumentJob.Source b=s->s.accept(sample("b",0xffff0000,4));

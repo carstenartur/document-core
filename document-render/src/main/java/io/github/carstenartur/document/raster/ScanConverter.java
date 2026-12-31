@@ -108,7 +108,7 @@ public class ScanConverter {
         this.buffer=buffer;
         this.width=width;
         this.height=height;
-        begin=new int[allowFallback?0:height];
+        begin=new int[allowFallback?0:this.height];
         end=new int[begin.length];
         Arrays.fill(begin,width);
         this.stride=stride;
@@ -118,7 +118,7 @@ public class ScanConverter {
         opaque=rgb?0xff000000:0;
         tx=-left*scale;
         ty=top*scale;
-        window.reset(width,height);
+        window.reset(this.width,this.height);
     }
 
     /** Path iterator in upward-positive coordinates. */

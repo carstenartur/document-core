@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.carstenartur</groupId>
   <artifactId>document-parent</artifactId>
-  <version>0.1.0-alpha.3</version>
+  <version>0.1.0-alpha.4-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>Document Core</name>
   <description>Streaming page contracts, portable renderers and optional print providers</description>
@@ -13,6 +13,7 @@
     <connection>scm:git:https://github.com/carstenartur/document-core.git</connection>
     <developerConnection>scm:git:ssh://git@github.com/carstenartur/document-core.git</developerConnection>
     <url>https://github.com/carstenartur/document-core</url>
+    <tag>HEAD</tag>
   </scm>
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
@@ -57,6 +58,22 @@
       </resource>
     </resources>
     <plugins>
+      <plugin>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.8.0</version>
+        <executions>
+          <execution>
+            <id>toolchain</id>
+            <goals><goal>enforce</goal></goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion><version>[21,)</version></requireJavaVersion>
+                <requireMavenVersion><version>[3.9,)</version></requireMavenVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version>
         <configuration><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs></configuration>
       </plugin>
@@ -66,11 +83,86 @@
       <plugin><artifactId>maven-install-plugin</artifactId><version>3.1.2</version></plugin>
       <plugin><artifactId>maven-clean-plugin</artifactId><version>3.4.1</version></plugin>
       <plugin><artifactId>maven-release-plugin</artifactId><version>3.1.1</version>
-        <configuration><autoVersionSubmodules>true</autoVersionSubmodules></configuration>
+        <configuration>
+          <autoVersionSubmodules>true</autoVersionSubmodules>
+          <tagNameFormat>v@{project.version}</tagNameFormat>
+          <pushChanges>false</pushChanges>
+          <releaseProfiles>distribution</releaseProfiles>
+          <localCheckout>true</localCheckout>
+          <goals>clean install</goals>
+        </configuration>
       </plugin>
     </plugins>
   </build>
   <profiles>
+    <profile>
+      <!-- Restrict SpotBugs to modules with production classes. The quality
+           profile supplies the execution, so normal builds do no analysis. -->
+      <id>production-classes</id>
+      <activation><file><exists>src/main/java</exists></file></activation>
+      <build><plugins>
+        <plugin>
+          <groupId>com.github.spotbugs</groupId>
+          <artifactId>spotbugs-maven-plugin</artifactId>
+          <version>4.10.5.0</version>
+        </plugin>
+      </plugins></build>
+    </profile>
+    <profile>
+      <id>quality</id>
+      <build>
+        <pluginManagement><plugins>
+          <plugin>
+            <groupId>com.github.spotbugs</groupId>
+            <artifactId>spotbugs-maven-plugin</artifactId>
+            <configuration>
+              <effort>Max</effort>
+              <threshold>Low</threshold>
+              <xmlOutput>true</xmlOutput>
+            </configuration>
+            <executions>
+              <execution>
+                <id>find-bugs</id>
+                <phase>verify</phase>
+                <goals><goal>check</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins></pluginManagement>
+        <plugins>
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.16</version>
+            <executions>
+              <execution>
+                <id>coverage-agent</id>
+                <goals><goal>prepare-agent</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <artifactId>maven-pmd-plugin</artifactId>
+            <version>3.28.0</version>
+            <inherited>false</inherited>
+            <configuration>
+              <minimumTokens>50</minimumTokens>
+              <includeTests>false</includeTests>
+              <targetJdk>21</targetJdk>
+              <linkXRef>false</linkXRef>
+              <format>xml</format>
+            </configuration>
+            <executions>
+              <execution>
+                <id>reactor-cpd</id>
+                <phase>verify</phase>
+                <goals><goal>aggregate-cpd</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
     <profile>
       <id>distribution</id>
       <build><plugins>

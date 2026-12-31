@@ -42,6 +42,16 @@ class OutputModulesTest {
         target.abort();
     }
 
+    @Test void duplexPairsOnlyExactlyMatchingPaperSizes() {
+        var plan = new SheetPlan.Builder();
+        var media = new SheetPlan.Media(SheetPlan.Sides.DUPLEX, 0, 1);
+        assertEquals(new SheetPlan.Position(1, false), plan.place(media, 612, 792));
+        assertEquals(new SheetPlan.Position(2, false), plan.place(media, Math.nextUp(612.0), 792));
+        assertEquals(new SheetPlan.Position(3, false), plan.place(media, Math.nextUp(612.0), 793));
+        assertEquals(new SheetPlan.Position(3, true), plan.place(media, Math.nextUp(612.0), 793));
+        assertEquals(3, plan.build().physicalSheets());
+    }
+
     @Test void pclNeedsApplicationSuppliedDeviceSettings() throws IOException {
         var plan = new SheetPlan(List.of(new SheetPlan.Sheet(1,0,SheetPlan.Sides.SIMPLEX,5,1)));
         var output = new PclOutput(plan, 300, Map.of(), PrintRaster.Session::new);

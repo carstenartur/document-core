@@ -4,11 +4,12 @@ This standalone Maven project depends only on `document-core`. It counts calls f
 
 ## JVM
 
-Use JDK 21 or newer. After installing Document Core, run from the root of this checkout. The paths below use a POSIX shell and the default local Maven repository.
+Use JDK 21 or newer. After running `mvn clean install`, run from the root of this checkout. The paths below use Python 3 and a POSIX shell.
 
 ```sh
-mvn -B -f examples/external-writer/pom.xml package
-core="$HOME/.m2/repository/io/github/carstenartur/document-core/0.1.0-alpha.3/document-core-0.1.0-alpha.3.jar"
+version=$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("pom.xml").findtext("{*}version"))')
+mvn -B -f examples/external-writer/pom.xml -Ddocument.version="$version" package
+core="document-core/target/document-core-$version.jar"
 writer=examples/external-writer/target/external-writer-1.0.jar
 java -cp "$writer:$core" com.example.summary.Check
 ```
