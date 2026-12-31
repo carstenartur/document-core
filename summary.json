@@ -1,24 +1,24 @@
 {
   "version": "0.1.0-alpha.4-SNAPSHOT",
-  "commit": "f643c29e9bdc2d553c785d4c9b0d5e0ad12a5552",
+  "commit": "0f9ebc15a6b6ce540ea712d1af11e13a46fc405b",
   "modules": 11,
   "coverage": {
     "LINE": {
-      "covered": 2713,
-      "total": 5054
+      "covered": 4925,
+      "total": 5062
     },
     "BRANCH": {
-      "covered": 1693,
-      "total": 5108
+      "covered": 4309,
+      "total": 5102
     }
   },
   "tests": {
-    "passed": 78,
+    "passed": 208,
     "skipped": 0
   },
   "cpd": {
-    "groups": 2,
-    "files": 81
+    "groups": 0,
+    "files": 82
   },
   "spotbugs": 0
 }
