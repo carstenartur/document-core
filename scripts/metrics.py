@@ -88,6 +88,15 @@ def collect(root):
                 spotbugs=sum(spotbugs(root / name / 'target') for name in modules))
 
 
+def check_quality(summary):
+    # Compare exact aggregate counters. Badge rounding can turn 79.99% into 80.0%.
+    for kind in ('LINE', 'BRANCH'):
+        counts = summary['coverage'][kind]
+        check(100 * counts['covered'] >= 80 * counts['total'],
+              f"JaCoCo {kind} coverage below 80% ({counts['covered']}/{counts['total']})")
+    check(summary['cpd']['groups'] == 0, 'CPD found duplicate production code. See target/cpd.xml')
+
+
 def write_badges(output, summary):
     output.mkdir(parents=True, exist_ok=True)
 
@@ -115,3 +124,4 @@ if __name__ == '__main__':
     data = collect(ROOT)
     write_badges(ROOT / 'target/metrics', data)
     print(json.dumps(data, indent=2))
+    check_quality(data)

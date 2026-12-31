@@ -38,6 +38,13 @@ The test module uses `provided` dependencies to include each library's classes
 in the aggregate report. Test classes, example applications, browser checks
 and Python tests do not contribute to coverage or the JUnit count.
 
-SpotBugs findings fail verification. CPD groups are reported for review.
+## Verification thresholds
+
+CI runs `scripts/metrics.py` after the Maven quality build. It requires at
+least 80% aggregate **line coverage** and 80% aggregate **branch coverage**
+using the raw counts before rounding. Each production library contributes
+to both totals. SpotBugs findings and any CPD group fail verification.
+Inspect the XML reports in the workflow's `code-quality` artifact for details.
+
 A group can contain several occurrences, and groups can overlap. Compare
 the source fragments in the XML before choosing a refactoring.

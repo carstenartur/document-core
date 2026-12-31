@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Shared affine composition across raster rendering, SVG and page analysis
+  through `PageTransform`. Added tests for transform order and clip restoration.
+- Expanded coverage across all eleven libraries. Verification now requires
+  80% aggregate line and branch coverage and zero CPD groups.
+
 - Added a Maven quality profile for aggregate coverage, duplication checks
   and static analysis across the shared libraries.
 - Configured Maven Release Plugin for local preparation and verification of

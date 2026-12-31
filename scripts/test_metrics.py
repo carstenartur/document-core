@@ -36,6 +36,19 @@ class MetricsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'each production library'):
             metrics.coverage(report, ['core', 'pdf', 'svg'])
 
+    def test_quality_uses_exact_aggregate_counters_before_rounding(self):
+        for kind in ('LINE', 'BRANCH'):
+            counts = {key: dict(covered=8000, total=10000) for key in ('LINE', 'BRANCH')}
+            summary = dict(coverage=counts, cpd=dict(groups=0))
+            metrics.check_quality(summary)
+            counts[kind]['covered'] -= 1
+            with self.assertRaisesRegex(ValueError, kind):
+                metrics.check_quality(summary)
+            counts[kind]['covered'] += 1
+            summary['cpd']['groups'] = 1
+            with self.assertRaisesRegex(ValueError, 'CPD'):
+                metrics.check_quality(summary)
+
     def test_cpd_requires_all_sources_even_for_zero_duplicates(self):
         sources = self.root / 'core/src/main/java'
         sources.mkdir(parents=True)
