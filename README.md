@@ -1,6 +1,6 @@
 # Document Core
 
-AFP, JavaPostScript and Document Core share a release number. This release is **0.1.0**. [Release process](docs/maven-central.md)
+AFP, JavaPostScript and Document Core share a release number. The next target is **0.1.1**. [Release process](docs/maven-central.md)
 
 **Java 21 libraries for streaming document pages, rendering and printing**
 
