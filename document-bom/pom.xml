@@ -6,6 +6,9 @@
     <version>0.1.0-alpha.4-SNAPSHOT</version>
   </parent>
   <artifactId>document-bom</artifactId>
+  <name>Document BOM</name>
+  <description>Manage dependency versions for the Document Core libraries</description>
+  <url>https://github.com/carstenartur/document-core</url>
   <packaging>pom</packaging>
   <dependencyManagement>
     <dependencies>

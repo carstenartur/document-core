@@ -1,0 +1,102 @@
+name: Maven Central from source
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: Maven project to build
+        type: choice
+        options: [root]
+        required: true
+      mode:
+        description: Verify locally or upload for separate approval in Central
+        type: choice
+        options: [verify, stage]
+        default: verify
+        required: true
+      tag:
+        description: For staging, enter the exact reviewed release tag at main HEAD
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency: central-source-document-core
+jobs:
+  build:
+    if: github.repository == 'carstenartur/document-core' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+      - name: Validate selection and release provenance
+        env:
+          COMPONENT: ${{ inputs.component }}
+          MODE: ${{ inputs.mode }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          case "$COMPONENT" in
+            root) ;;
+            *) exit 1 ;;
+          esac
+          if [[ "$COMPONENT" == root ]]; then
+            project=.
+            prefix=v
+          else
+            project="$COMPONENT"
+            prefix="$COMPONENT-"
+          fi
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
+          version=$(python3 -c 'import sys, xml.etree.ElementTree as ET; print(ET.parse(sys.argv[1]).findtext("{*}version"))' "$project/pom.xml")
+          if [[ "$MODE" == stage ]]; then
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
+            [[ "$TAG" == "$prefix$version" ]]
+            [[ "$(git rev-parse --verify "refs/tags/$TAG^{commit}")" == "$GITHUB_SHA" ]]
+          else
+            [[ "$MODE" == verify ]]
+          fi
+      - name: Verify binaries, tests, sources and Javadoc without credentials
+        run: |
+          cd "$PROJECT"
+          mvn -B -ntp -Pdistribution clean verify
+          if grep -q '<version>[^<]*-SNAPSHOT</version>' pom.xml; then
+            mvn -B -ntp release:prepare -DdryRun=true -DpushChanges=false -Dresume=false -DpreparationGoals=validate
+          fi
+      - name: Require Central-only resolution for staging
+        if: inputs.mode == 'stage'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path.home() / '.m2/settings.xml'
+          settings = path.read_text()
+          assert settings.count('</settings>') == 1 and '<mirrors>' not in settings
+          mirror = ('<mirrors><mirror><id>central-only</id><mirrorOf>*</mirrorOf>'
+                    '<url>https://repo.maven.apache.org/maven2</url></mirror></mirrors>')
+          path.write_text(settings.replace('</settings>', mirror + '</settings>'))
+          PY
+          cd "$PROJECT"
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/central-only" -Pdistribution,maven-central clean package
+      - name: Sign and stage for manual approval
+        if: inputs.mode == 'stage'
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          MAVEN_GPG_KEY_FINGERPRINT: ${{ secrets.MAVEN_GPG_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+          : "${CENTRAL_USERNAME:?}" "${CENTRAL_PASSWORD:?}" "${MAVEN_GPG_KEY:?}" "${MAVEN_GPG_PASSPHRASE:?}"
+          if [[ -z "$MAVEN_GPG_KEY_FINGERPRINT" ]]; then unset MAVEN_GPG_KEY_FINGERPRINT; fi
+          cd "$PROJECT"
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/central-only" -Pdistribution,maven-central -Dcentral.skipUpload=false -DskipTests clean deploy

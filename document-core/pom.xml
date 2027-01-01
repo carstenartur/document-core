@@ -6,6 +6,9 @@
     <version>0.1.0-alpha.4-SNAPSHOT</version>
   </parent>
   <artifactId>document-core</artifactId>
+  <name>Document CORE</name>
+  <description>Shared page model and streaming document contracts</description>
+  <url>https://github.com/carstenartur/document-core</url>
   <dependencies>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.13.4</version><scope>test</scope></dependency>
   </dependencies>

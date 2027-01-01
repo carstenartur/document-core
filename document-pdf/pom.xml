@@ -6,6 +6,9 @@
     <version>0.1.0-alpha.4-SNAPSHOT</version>
   </parent>
   <artifactId>document-pdf</artifactId>
+  <name>Document PDF</name>
+  <description>Write PDF documents</description>
+  <url>https://github.com/carstenartur/document-core</url>
   <dependencies>
     <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-core</artifactId></dependency>
     <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-render</artifactId></dependency>

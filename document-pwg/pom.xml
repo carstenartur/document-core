@@ -6,6 +6,9 @@
     <version>0.1.0-alpha.4-SNAPSHOT</version>
   </parent>
   <artifactId>document-pwg</artifactId>
+  <name>Document PWG</name>
+  <description>Write PWG Raster data</description>
+  <url>https://github.com/carstenartur/document-core</url>
   <dependencies>
     <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-core</artifactId></dependency>
     <dependency><groupId>io.github.carstenartur</groupId><artifactId>document-render</artifactId></dependency>
