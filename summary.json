@@ -1,10 +1,10 @@
 {
-  "version": "0.1.0-alpha.4-SNAPSHOT",
-  "commit": "b4ce7824d743713a7581f82a2dc98c7af173d5f3",
+  "version": "0.1.0-SNAPSHOT",
+  "commit": "318547903f9498dbc078e95602228a55f0af5c11",
   "modules": 11,
   "coverage": {
     "LINE": {
-      "covered": 4925,
+      "covered": 4924,
       "total": 5062
     },
     "BRANCH": {
