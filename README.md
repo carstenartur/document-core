@@ -1,8 +1,16 @@
 # Document Core
 
-AFP, JavaPostScript and Document Core share a release number. The next target is **0.1.1**. [Release process](docs/maven-central.md)
+**Java 21 libraries for streaming document pages, rendering, conversion and printing**
 
-**Java 21 libraries for streaming document pages, rendering and printing**
+[AFP](https://github.com/carstenartur/afp) reads AFP documents and
+[JavaPostScript](https://github.com/carstenartur/JavaPostScript) interprets
+PostScript and EPS. Both use Document Core to pass pages to output plugins.
+You can also generate pages in your own application and add new formats
+in separate JARs.
+
+For example, to write SVG from pages you create, use just `document-core`
+and `document-svg`. For print jobs, you can plan sheets, render them as
+PWG Raster and submit the result to a printer over IPP.
 
 [![Build](https://github.com/carstenartur/document-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/carstenartur/document-core/actions/workflows/ci.yml)
 [![Java 21](https://img.shields.io/badge/Java-21-27516d)](#build-from-source)
@@ -20,14 +28,8 @@ AFP, JavaPostScript and Document Core share a release number. The next target is
 [![CPD groups](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Fcpd.json)](docs/metrics.md)
 [![SpotBugs](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Fspotbugs.json)](docs/metrics.md)
 
-Document Core connects page sources to output plugins. A host
-can stream pages from [AFP](https://github.com/carstenartur/afp) or
-[JavaPostScript](https://github.com/carstenartur/JavaPostScript), generate
-its own pages, or add a format in a separate JAR. A program that only writes
-SVG needs two libraries, `document-core` and `document-svg`.
-
 [Maven setup](#use-maven) · [Write a page](#write-a-page) · [Module map](#choose-modules) ·
-[Plugin example](examples/external-writer/README.md) · [Migration](MIGRATION.md) · [Changelog](CHANGELOG.md)
+[Plugin example](examples/external-writer/README.md) · [Migration](MIGRATION.md) · [Changelog](CHANGELOG.md) · [License](#license)
 
 ## Build from source
 
@@ -38,10 +40,10 @@ without either interpreter checkout. The build targets Java 21.
 
 ## Use Maven
 
-Import the [BOM](document-bom/pom.xml) and choose the modules your application
-uses. The example uses Maven Central. Until the release
-is indexed, build locally with `mvn clean install` and substitute the
-[development version](pom.xml). No extra repository is needed.
+Import the [BOM](document-bom/pom.xml) from Maven Central and select the
+modules your application uses. The example below needs only the core and SVG
+modules. For a local build, run `mvn clean install` and use the
+[development version](pom.xml) in the BOM import.
 
 ```xml
 <dependencyManagement>
@@ -212,8 +214,25 @@ python3 scripts/metrics.py
 
 ## Release process
 
+AFP, JavaPostScript and Document Core share a release number.
+The next target is **0.1.1**.
+
 The [coordinated workflow](docs/maven-central.md) signs the libraries,
 tests an isolated consumer and publishes to Maven Central. The
 [GitHub release](https://github.com/carstenartur/document-core/releases)
 includes SHA-256 checksums and the [CycloneDX inventory](docs/sbom.md).
 See the [local rehearsal guide](docs/releasing.md) for development builds.
+
+## Keywords
+
+- **Document processing** · Java, streaming, document conversion, document rendering
+- **Formats and printing** · AFP, PostScript, PDF, SVG, XSL-FO, PCL, PWG Raster, IPP, printing, print server integration
+- **Development** · Maven, ImageIO, TeaVM, WebAssembly
+- **License** · MIT License
+
+## License
+
+Document Core is distributed under the [MIT License](LICENSE). You can use,
+modify and distribute it, including in commercial applications. Include the
+copyright and permission notices in all copies or substantial portions of the
+software. The software is provided without warranty.
