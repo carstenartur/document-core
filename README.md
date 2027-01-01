@@ -19,7 +19,7 @@ PWG Raster and submit the result to a printer over IPP.
 [![Javadoc](https://javadoc.io/badge2/io.github.carstenartur/document-core/javadoc.svg)](https://javadoc.io/doc/io.github.carstenartur/document-core)
 [![License](https://img.shields.io/badge/license-MIT-147369)](LICENSE)
 [![SBOM](https://img.shields.io/badge/SBOM-CycloneDX_1.6-27516d)](docs/sbom.md)
-[![DOI](https://zenodo.org/badge/1519157637.svg)](https://zenodo.org/badge/latestdoi/1519157637)
+[![Project DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25870650-blue)](https://doi.org/10.5281/zenodo.25870650)
 [![Cite](https://img.shields.io/badge/Cite-CFF_1.2.0-27516d)](CITATION.cff)
 
 [![JUnit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Ftests.json)](docs/metrics.md)
@@ -28,7 +28,7 @@ PWG Raster and submit the result to a printer over IPP.
 [![CPD groups](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Fcpd.json)](docs/metrics.md)
 [![SpotBugs](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Fspotbugs.json)](docs/metrics.md)
 
-[Maven setup](#use-maven) · [Write a page](#write-a-page) · [Module map](#choose-modules) ·
+[Maven setup](#use-maven) · [AFP and JavaPostScript](#afp-and-javapostscript) · [Write a page](#write-a-page) · [Module map](#choose-modules) ·
 [Plugin example](examples/external-writer/README.md) · [Migration](MIGRATION.md) · [Changelog](CHANGELOG.md) · [License](#license)
 
 ## Build from source
@@ -84,6 +84,22 @@ mvn -B -C -Dmaven.repo.local="$cache" \
 Check the downloaded repository URLs and the two library versions. Maven
 checksums detect transfer errors. For an independently pinned build, also
 compare the resolved files with checksums from a reviewed release commit.
+
+## AFP and JavaPostScript
+
+Both interpreters use Document Core. An application that creates its own
+pages can use the Java 21 libraries alone. To read existing files, use
+Java 25 and add the interpreter for your input format.
+
+| Input | Project | Maven coordinates for 0.1.0 | Project DOI (all versions) |
+| --- | --- | --- | --- |
+| AFP print streams | [AFP for Java](https://github.com/carstenartur/afp) | `io.github.carstenartur:afp:0.1.0` | [10.5281/zenodo.25653171](https://doi.org/10.5281/zenodo.25653171) |
+| PostScript and EPS | [JavaPostScript](https://github.com/carstenartur/JavaPostScript) | `io.github.carstenartur:java-postscript:0.1.0` | [10.5281/zenodo.25680025](https://doi.org/10.5281/zenodo.25680025) |
+
+Specify the interpreter version explicitly. The [Document Core BOM](document-bom/pom.xml)
+manages the shared libraries only. Both interpreters use version `0.1.0`
+of the BOM in these releases. If you use both, import the BOM once in
+your application to keep the shared modules at the same version.
 
 ## Write a page
 
@@ -222,6 +238,13 @@ tests an isolated consumer and publishes to Maven Central. The
 [GitHub release](https://github.com/carstenartur/document-core/releases)
 includes SHA-256 checksums and the [CycloneDX inventory](docs/sbom.md).
 See the [local rehearsal guide](docs/releasing.md) for development builds.
+
+## Citation
+
+Cite Carsten Hammer, *Document Core* (software), Zenodo,
+[DOI 10.5281/zenodo.25870650](https://doi.org/10.5281/zenodo.25870650).
+This DOI covers all releases. Include the BOM version or commit you used
+so readers can reproduce your build. See [CITATION.cff](CITATION.cff).
 
 ## Keywords
 

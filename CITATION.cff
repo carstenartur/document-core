@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: Please cite Document Core and include the exact BOM version or commit used.
 type: software
+doi: "10.5281/zenodo.25870650"
 title: Document Core
 abstract: >-
   Java libraries for streaming document pages, selecting input and output
