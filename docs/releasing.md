@@ -5,6 +5,9 @@ manages the parent, BOM, eleven libraries and test module together. Only the
 parent, BOM and libraries go into the [Maven repository](https://github.com/carstenartur/document-core/tree/maven).
 A consumer can keep its pinned BOM while development continues on a snapshot.
 
+Use the [coordinated workflow](maven-central.md) for stable releases.
+The instructions below describe local rehearsal and the legacy Maven branch.
+
 ## Check a development build
 
 Use JDK 21, Maven 3.9, Git, Bash, Python 3.9 or newer and a path without
@@ -45,8 +48,8 @@ two local commits and an annotated tag. It changes the local Maven cache.
 
 ```sh
 mvn -B -ntp release:prepare -Dresume=false \
-  -DreleaseVersion=0.1.0-alpha.4 \
-  -DdevelopmentVersion=0.1.0-alpha.5-SNAPSHOT
+  -DreleaseVersion=0.1.0 \
+  -DdevelopmentVersion=0.1.1-SNAPSHOT
 mvn -B -ntp release:perform
 cd target/checkout
 python3 scripts/release_check.py
@@ -68,7 +71,7 @@ clone after a rehearsal.
    conflicting Git tag. Review release notes, attribution, the module graph
    and compatibility with AFP and JavaPostScript.
 2. Open a release PR from a branch pointing at the **release commit**,
-   for example `git branch release/alpha.4 'v0.1.0-alpha.4^{commit}'`.
+   for example `git branch release/0.1.0 'v0.1.0^{commit}'`.
    Push just this branch for review. Keep the next development commit
    separate and keep the tag local. Review the PR's verification reports.
 3. A merge of the release POMs triggers the [main workflow](../.github/workflows/ci.yml).
