@@ -1,6 +1,6 @@
 {
   "version": "0.1.1-SNAPSHOT",
-  "commit": "70cbc9eeffc9183e4d7238b6e46efc95e02ac6d3",
+  "commit": "19838c8511c93c208ef7cebb36d9848c528a2354",
   "modules": 11,
   "coverage": {
     "LINE": {
@@ -8,7 +8,7 @@
       "total": 5062
     },
     "BRANCH": {
-      "covered": 4308,
+      "covered": 4309,
       "total": 5102
     }
   },
