@@ -1,6 +1,6 @@
 # Document Core
 
-AFP, JavaPostScript and Document Core share a release number. The next target is **0.1.0**. [Release process](docs/maven-central.md)
+AFP, JavaPostScript and Document Core share a release number. The next target is **0.1.1**. [Release process](docs/maven-central.md)
 
 **Java 21 libraries for streaming document pages, rendering and printing**
 
@@ -39,7 +39,7 @@ without either interpreter checkout. The build targets Java 21.
 ## Use Maven
 
 Import the [BOM](document-bom/pom.xml) and choose the modules your application
-uses. The example targets the first stable release on Maven Central. Until it
+uses. The example uses Maven Central. Until the release
 is indexed, build locally with `mvn clean install` and substitute the
 [development version](pom.xml). No extra repository is needed.
 
