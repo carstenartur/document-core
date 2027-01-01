@@ -1,14 +1,17 @@
 # Document Core
 
-AFP, JavaPostScript and Document Core share the same release number. The next target is **0.1.0**. Development builds use `-SNAPSHOT`. Download links below identify previously published builds. [Release process](docs/maven-central.md)
+AFP, JavaPostScript and Document Core share a release number. The next target is **0.1.0**. [Release process](docs/maven-central.md)
 
 **Java 21 libraries for streaming document pages, rendering and printing**
 
 [![Build](https://github.com/carstenartur/document-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/carstenartur/document-core/actions/workflows/ci.yml)
 [![Java 21](https://img.shields.io/badge/Java-21-27516d)](#build-from-source)
-[![Maven BOM](https://img.shields.io/badge/Maven_BOM-0.1.0--alpha.3-27516d)](#use-maven)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.carstenartur/document-bom)](https://central.sonatype.com/artifact/io.github.carstenartur/document-bom)
+[![GitHub release](https://img.shields.io/github/v/release/carstenartur/document-core)](https://github.com/carstenartur/document-core/releases/latest)
+[![Javadoc](https://javadoc.io/badge2/io.github.carstenartur/document-core/javadoc.svg)](https://javadoc.io/doc/io.github.carstenartur/document-core)
 [![License](https://img.shields.io/badge/license-MIT-147369)](LICENSE)
 [![SBOM](https://img.shields.io/badge/SBOM-CycloneDX_1.6-27516d)](docs/sbom.md)
+[![DOI](https://zenodo.org/badge/1519157637.svg)](https://zenodo.org/badge/latestdoi/1519157637)
 [![Cite](https://img.shields.io/badge/Cite-CFF_1.2.0-27516d)](CITATION.cff)
 
 [![JUnit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcarstenartur%2Fdocument-core%2Fmetrics%2Ftests.json)](docs/metrics.md)
@@ -35,28 +38,18 @@ without either interpreter checkout. The build targets Java 21.
 
 ## Use Maven
 
-The example uses the published [`0.1.0-alpha.3` BOM](https://github.com/carstenartur/document-core/tree/maven/io/github/carstenartur/document-bom/0.1.0-alpha.3).
-For a local development build, install the checkout and substitute the
-version from the [parent POM](pom.xml). The example configures the public,
-credential-free repository, imports the
-[bill of materials](document-bom/pom.xml) and selects the two libraries
-for the example. Merge these sections into the application's POM.
+Import the [BOM](document-bom/pom.xml) and choose the modules your application
+uses. The example targets the first stable release on Maven Central. Until it
+is indexed, build locally with `mvn clean install` and substitute the
+[development version](pom.xml). No extra repository is needed.
 
 ```xml
-<repositories>
-  <repository>
-    <id>document-core-releases</id>
-    <url>https://raw.githubusercontent.com/carstenartur/document-core/maven/</url>
-    <releases><checksumPolicy>fail</checksumPolicy></releases>
-    <snapshots><enabled>false</enabled></snapshots>
-  </repository>
-</repositories>
 <dependencyManagement>
   <dependencies>
     <dependency>
       <groupId>io.github.carstenartur</groupId>
       <artifactId>document-bom</artifactId>
-      <version>0.1.0-alpha.3</version>
+      <version>0.1.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -219,9 +212,8 @@ python3 scripts/metrics.py
 
 ## Release process
 
-The [release guide](docs/releasing.md) covers Maven Release Plugin
-preparation, a local tag checkout, isolated consumer tests and publication.
-Development snapshots stay local or in CI artifacts. A verified release on
-`main` supplies the exact staged files for the [Maven branch](https://github.com/carstenartur/document-core/tree/maven).
-The [CycloneDX inventory](docs/sbom.md) lists the binary checksums and
-dependencies for the build.
+The [coordinated workflow](docs/maven-central.md) signs the libraries,
+tests an isolated consumer and publishes to Maven Central. The
+[GitHub release](https://github.com/carstenartur/document-core/releases)
+includes SHA-256 checksums and the [CycloneDX inventory](docs/sbom.md).
+See the [local rehearsal guide](docs/releasing.md) for development builds.

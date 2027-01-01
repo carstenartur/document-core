@@ -96,14 +96,42 @@ def prepare(version, out):
         (out / path).parent.mkdir(parents=True, exist_ok=True)
         (out / path).write_text(text.replace(current, following))
         path.write_text(text.replace(current, version))
-    for filename in ['README.md', 'README.de.md']:
-        path = Path(filename)
-        if path.exists():
-            text = path.read_text()
-            (out / path).write_text(text.replace('**' + version + '**', '**' + following.removesuffix('-SNAPSHOT') + '**', 1))
-            path.write_text(text.replace('The next target is', 'This release is').replace(
-                'Das nächste Release ist für **' + version + '** vorgesehen.', 'Diese Version ist **' + version + '**.'))
+    documentation(version, following, out)
     check(version)
+
+
+def documentation(version, following, out):
+    def write(name, release, development=None):
+        path = Path(name)
+        path.write_text(release)
+        (out / path).parent.mkdir(parents=True, exist_ok=True)
+        (out / path).write_text(release if development is None else development)
+
+    changes = Path('CHANGELOG.md').read_text()
+    if '## Unreleased' in changes:
+        changes = changes.replace('## Unreleased', '## ' + version, 1)
+    require('\n## ' + version + '\n' in changes, 'Missing changelog section')
+    write('CHANGELOG.md', changes, changes.replace('## ' + version, '## Unreleased\n\n## ' + version, 1))
+    readme = Path('README.md').read_text()
+    target = 'The next target is **' + version + '**.'
+    require(target in readme, 'Missing README version marker')
+    readme = re.sub(r'(<artifactId>document-bom</artifactId>\s*<version>)[^<]+',
+                    lambda m: m[1] + version, readme)
+    readme = readme.replace('The example targets the first stable release on Maven Central. Until it',
+                            'The example uses Maven Central. Until the release')
+    write('README.md', readme.replace(target, 'This release is **' + version + '**.'),
+          readme.replace(target, 'The next target is **' + following.removesuffix('-SNAPSHOT') + '**.'))
+    for name, pattern in [('examples/external-writer/pom.xml', r'(<document.version>)[^<]+'),
+                          ('MIGRATION.md', r'(io.github.carstenartur:document-bom:)[^`]+')]:
+        text, count = re.subn(pattern, lambda m: m[1] + version, Path(name).read_text())
+        require(count == 1, 'Expected one version in ' + name)
+        write(name, text)
+    cff = re.sub(r'^version: .*\n', '', Path('CITATION.cff').read_text(), flags=re.M)
+    write('CITATION.cff', cff + 'version: ' + version + '\n', cff)
+    metadata = json.loads(Path('.zenodo.json').read_text())
+    metadata.pop('version', None)
+    write('.zenodo.json', json.dumps(dict(metadata, version=version), indent=2) + '\n',
+          json.dumps(metadata, indent=2) + '\n')
 
 
 if __name__ == '__main__':

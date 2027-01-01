@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
+
+- First coordinated Maven Central release for Java 21. Import
+  `io.github.carstenartur:document-bom:0.1.0` to align the eleven public
+  modules. Remove the custom GitHub Maven repository when migrating.
+- Published a CycloneDX 1.6 inventory and checksums alongside the distribution.
+  The test module remains internal.
 
 - Shared affine composition across raster rendering, SVG and page analysis
   through `PageTransform`. Added tests for transform order and clip restoration.

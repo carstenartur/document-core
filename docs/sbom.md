@@ -41,3 +41,13 @@ For a release, omit `--allow-snapshot`. Staging a snapshot locally does not
 publish it. To verify a downloaded JAR, run `sha256sum path/to/library.jar`
 or `shasum -a 256 path/to/library.jar` and compare the result with
 `hashes[].content` for the matching Maven package URL.
+
+## Release checks
+
+Both coordinated release modes fetch the official CycloneDX 1.6 and SPDX
+schemas over HTTPS and verify pinned SHA-256 digests before validation with
+jsonschema 4.23.0. Review upstream changes before updating the digests in
+`scripts/validate-sbom.py`. The bundle check reconstructs the inventory,
+compares every payload with staging, recalculates its checksums and checks
+its detached signature against the configured fingerprint. Download
+`document-core.cdx.json` and `SHA256SUMS` from the same GitHub release.

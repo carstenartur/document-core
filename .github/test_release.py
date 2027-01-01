@@ -46,5 +46,37 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(2, portal.call_count)
 
 
+    def test_release_notes(self):
+        from notes import notes
+        changes = '## 1.0.0\n\n- Good\n\n## 0.9.9\n- Old'
+        self.assertEqual('- Good', notes('1.0.0', changes))
+        for bad in ['', '## 1.0.0\n', changes + '\n' + changes]:
+            with self.assertRaises(ValueError):
+                notes('1.0.0', bad)
+
+    def test_consumer_versions_survive_next_snapshot(self):
+        import tempfile
+        import shutil
+        from contextlib import chdir
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ['README.md', 'MIGRATION.md', 'examples/external-writer/pom.xml',
+                         'CHANGELOG.md', 'CITATION.cff', '.zenodo.json']:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(name, root / name)
+            with chdir(root):
+                version = '2.3.4'
+                readme = Path('README.md')
+                readme.write_text('The next target is **2.3.4**.\n<artifactId>document-bom</artifactId><version>1.0.0</version>')
+                Path('CHANGELOG.md').write_text('# Log\n\n## Unreleased\n- Stable')
+                prepare.documentation(version, '2.3.5-SNAPSHOT', root / 'next')
+                self.assertIn('This release is **2.3.4**', readme.read_text())
+                self.assertIn('**2.3.5**', Path('next/README.md').read_text())
+                self.assertIn('<version>2.3.4</version>', Path('next/README.md').read_text())
+                self.assertIn('2.3.4', Path('next/examples/external-writer/pom.xml').read_text())
+                self.assertEqual(version, json.loads(Path('.zenodo.json').read_text())['version'])
+                self.assertNotIn('version', json.loads(Path('next/.zenodo.json').read_text()))
+
+
 if __name__ == '__main__':
     unittest.main()
