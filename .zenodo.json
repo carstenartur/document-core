@@ -1,0 +1,20 @@
+{
+  "title": "Document Core",
+  "upload_type": "software",
+  "description": "Java libraries for streaming document pages, rendering, print jobs and the shared AFP and JavaPostScript plugin interfaces.",
+  "creators": [
+    {
+      "name": "Hammer, Carsten",
+      "orcid": "0009-0005-1047-6381"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "Java",
+    "document rendering",
+    "print production",
+    "AFP",
+    "PostScript"
+  ]
+}

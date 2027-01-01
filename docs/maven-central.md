@@ -1,41 +1,51 @@
-# Maven Central from source
+# Coordinated release
 
-The new workflow runs only on manual dispatch from main. A normal build, a PR,
-a merge or a tag push cannot trigger this workflow. The default mode is verify.
-No write token for Git is needed. Use Maven 3.9.x and the JDK used in CI.
+AFP, JavaPostScript and Document Core share the same stable version.
+Use **Actions → Coordinated release** on `main` once per repository.
+Start with Document Core. Wait for its BOM and libraries to resolve from
+Maven Central before starting AFP and JavaPostScript in either order.
+No cross-repository token is needed.
 
-Components in the workflow are root. Select root for the top-level POM.
-The root reactor includes the parent, BOM and eleven libraries. The test fixtures stay private. Keep the existing distribution checks and GitHub Maven repository independent.
+## Before publishing
 
-## Prepare a future release
+- Use the release number without a prefix or suffix, for example `0.1.0`
+  for a development checkout at `0.1.0-SNAPSHOT`. Review notes, licensing,
+  dependency pins, the Central namespace and the availability of the tag.
+- Enable the repository in Zenodo. A published GitHub release triggers
+  archiving. Check the version DOI there afterwards. The repository supplies
+  `.zenodo.json` metadata and a citation file.
+- Protect the `release` environment with reviewers and restrict it to main.
+  Set `CENTRAL_USERNAME` and `CENTRAL_PASSWORD` from a Central token,
+  `MAVEN_GPG_KEY` (armored private key), `MAVEN_GPG_PASSPHRASE` and
+  optionally `MAVEN_GPG_FINGERPRINT`. Publish the public key in advance.
+  Allow GitHub Actions to create release tags and review branches.
 
-1. Review the version, licenses, namespace and dependency versions in a PR.
-   For a project already at a fixed version, prepare the next development
-   SNAPSHOT first. Keep other release metadata and consumers in sync.
-2. In a clean temporary clone enter the selected project directory. Rehearse
-   the Maven Release Plugin rewrite using explicit versions, for example
-   `mvn -B release:prepare -DdryRun=true -Dresume=false -DreleaseVersion=1.2.3 -DdevelopmentVersion=1.2.4-SNAPSHOT`.
-   Inspect the .tag and .next files. Discard the rehearsal clone.
-3. Only for an authorized release, repeat in a fresh clone without dryRun.
-   The plugin creates local commits and a local tag. Pushes are disabled.
-   Review the release commit separately from the next development commit.
-   Use the protected branch review process. Tag the exact approved main
-   commit before advancing main. Root tags use vVERSION, standalone modules
-   use ARTIFACTID-VERSION. Never overwrite an existing tag. The default
-   release:perform is a local installation. CI deploys the reviewed source
-   directly, keeping signing credentials out of release:prepare.
-4. Configure the release environment with required reviewers and restrict
-   deployments to main. Provide CENTRAL_USERNAME and CENTRAL_PASSWORD from
-   a Central Portal token, MAVEN_GPG_KEY (armored private key),
-   MAVEN_GPG_PASSPHRASE and optionally MAVEN_GPG_FINGERPRINT. Publish the
-   matching public key first. Environment secrets override repository secrets.
-5. Run **Maven Central from source** in verify mode. For staging select stage
-   and type the exact tag at main HEAD. The isolated build must resolve all
-   prerequisites from Maven Central, including any pinned Document Core BOM.
-   If a dependency is missing, publish it first and update the pin in a PR.
-   The distribution profile attaches sources and Javadoc. The maven-central
-   profile enforces release versions, signs with the Maven GPG BC signer and
-   disables uploads by default. Only the stage step opts into upload.
-6. Review the validated deployment in the Central Portal before publishing
-   or dropping it. Check the coordinates before retrying a failed operation.
-   Advance the development version separately after staging.
+- Run the default **verify** mode. It builds the release checkout and a
+  patch for the next snapshot. Nothing is signed, tagged or published.
+  Review the workflow artifact and confirm all required main checks passed
+  for the selected revision.
+
+## Publish an approved version
+
+Select **publish** and type `publish 0.1.0` for that version. A push, PR or
+tag cannot trigger this workflow. The Maven Release Plugin produces release
+and next-development POMs in a disposable Git repository. The workflow
+checks those versions, synchronizes the remaining metadata and builds a
+local commit. The release tag points at that tested commit.
+
+The release includes the parent, BOM and eleven public libraries. The test module stays private. This project has no npm package.
+
+The workflow signs Maven artifacts using the BC signer, creates a single
+Central bundle per project and waits for the Portal to report `PUBLISHED`.
+Only then does it push the tag and create a GitHub release with SHA-256
+checksums.
+The last job pushes `dev/after-0.1.0` for review with `0.1.1-SNAPSHOT`
+in this example. Open a PR from this branch and review it before merging.
+The workflow never pushes directly to main.
+
+If a service fails, check the logged deployment ID, Git tag, GitHub release
+and registry state before taking action. Published coordinates are immutable.
+Do not start a second publication for an existing version. Use the verified
+release files to recover missing steps. The separate **Maven Central from
+source** workflow supports manual staging of already tagged components.
+Never use both workflows for the same coordinates.

@@ -1,0 +1,169 @@
+name: Coordinated release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version X.Y.Z matching the development POM
+        type: string
+        required: true
+      mode:
+        description: Verify locally or publish all channels
+        type: choice
+        options: [verify, publish]
+        default: verify
+        required: true
+      confirmation:
+        description: For publication type "publish X.Y.Z" with the selected version
+        type: string
+        required: false
+permissions: {}
+concurrency:
+  group: central-source-document-core
+  cancel-in-progress: false
+env:
+  VERSION: ${{ inputs.version }}
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/main' && github.repository == 'carstenartur/document-core'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      digest: ${{ steps.seal.outputs.digest }}
+      candidate: ${{ steps.prepare.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require an explicit release and successful checks on this exact revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          if [[ "$MODE" == verify ]]; then exit 0; fi
+          [[ "$MODE" == publish && "$CONFIRM" == "publish $VERSION" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+          if git show-ref --verify --quiet "refs/tags/v$VERSION"; then exit 1; fi
+          for workflow in ci.yml; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=main&event=push&head_sha=$GITHUB_SHA" --jq '.workflow_runs[0].conclusion')
+            [[ "$result" == success ]] || { echo "Missing green $workflow"; exit 1; }
+          done
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare release and next development revision locally
+        id: prepare
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 .github/prepare.py prepare "$VERSION" "$RUNNER_TEMP/next"
+          git commit -am "Release $VERSION"
+          echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          mkdir assets
+          python3 .github/prepare.py next "$VERSION" "$RUNNER_TEMP/next"
+          git diff --binary HEAD > assets/next.patch
+          git restore --worktree -- .
+          git apply --check assets/next.patch
+      - name: Build and verify the release checkout
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts
+          python3 scripts/release_check.py
+          mvn -B -ntp -Pquality,distribution clean install
+          python3 scripts/metrics.py
+          python3 scripts/stage.py
+          python3 scripts/sbom.py
+          bash scripts/check-consumer.sh
+          cp target/document-core.cdx.json assets/
+          (cd target/repository && zip -qr "../../assets/document-core-$VERSION.zip" .)
+          git diff --exit-code HEAD
+      - name: Sign release artifacts and assemble one Central deployment
+        if: inputs.mode == 'publish'
+        env:
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          MAVEN_GPG_KEY_FINGERPRINT: ${{ secrets.MAVEN_GPG_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+          : "${MAVEN_GPG_KEY:?}" "${MAVEN_GPG_PASSPHRASE:?}"
+          if [[ -z "$MAVEN_GPG_KEY_FINGERPRINT" ]]; then unset MAVEN_GPG_KEY_FINGERPRINT; fi
+          for module in .; do
+            mvn -B -ntp -f "$module/pom.xml" -Pdistribution,maven-central -DskipTests verify
+          done
+          git diff --exit-code HEAD
+          python3 .github/central.py bundle "$VERSION" "assets/document-core-$VERSION-central.zip"
+      - name: Seal the release files
+        id: seal
+        run: |
+          cd assets
+          sha256sum -- * > SHA256SUMS
+          echo "digest=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-files
+          path: assets/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish once and wait for Maven Central
+        if: inputs.mode == 'publish'
+        env:
+          CONFIRM: ${{ inputs.confirmation }}
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          : "${CENTRAL_USERNAME:?}" "${CENTRAL_PASSWORD:?}"
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+          python3 .github/central.py publish "$VERSION" "assets/document-core-$VERSION-central.zip"
+      - name: Tag the tested release commit and create the GitHub release
+        if: inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ steps.prepare.outputs.candidate }}
+          DIGEST: ${{ steps.seal.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$CANDIDATE" ]]
+          (cd assets && echo "$DIGEST  SHA256SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS)
+          gh auth setup-git
+          git push origin "$CANDIDATE:refs/tags/v$VERSION"
+          gh release create "v$VERSION" assets/* --verify-tag --latest --title "document-core $VERSION" --notes "Document Core $VERSION with parent, BOM and eleven Java libraries."
+
+  next:
+    needs: [candidate]
+    if: inputs.mode == 'publish' && success()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.candidate.outputs.candidate }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release-files
+          path: assets
+      - name: Prepare a review branch without changing main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.candidate.outputs.digest }}
+        run: |
+          set -euo pipefail
+          (cd assets && echo "$DIGEST  SHA256SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS)
+          git apply --index assets/next.patch
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Start development after $VERSION"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/dev/after-$VERSION"
+          echo "Review https://github.com/$GITHUB_REPOSITORY/compare/main...dev/after-$VERSION" >> "$GITHUB_STEP_SUMMARY"
