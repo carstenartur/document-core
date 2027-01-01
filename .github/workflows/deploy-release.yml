@@ -7,10 +7,20 @@ on:
         type: string
         required: true
       mode:
-        description: Verify locally or publish all channels
+        description: Sign and verify without uploading, or publish
         type: choice
         options: [verify, publish]
         default: verify
+        required: true
+      max_files:
+        description: Maximum files available for this deployment
+        type: string
+        default: '276'
+        required: true
+      max_bytes:
+        description: Maximum bytes available for this deployment
+        type: string
+        default: '80000000'
         required: true
       confirmation:
         description: For publication type "publish X.Y.Z" with the selected version
@@ -47,8 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          if [[ "$MODE" == verify ]]; then exit 0; fi
-          [[ "$MODE" == publish && "$CONFIRM" == "publish $VERSION" ]]
+          [[ "$MODE" == verify || ( "$MODE" == publish && "$CONFIRM" == "publish $VERSION" ) ]]
           [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
           if git show-ref --verify --quiet "refs/tags/v$VERSION"; then exit 1; fi
           for workflow in ci.yml; do
@@ -68,6 +77,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python3 .github/prepare.py prepare "$VERSION" "$RUNNER_TEMP/next"
           git commit -am "Release $VERSION"
+          python3 .github/notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
           echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           mkdir assets
           python3 .github/prepare.py next "$VERSION" "$RUNNER_TEMP/next"
@@ -81,27 +91,42 @@ jobs:
           python3 scripts/release_check.py
           mvn -B -ntp -Pquality,distribution clean install
           python3 scripts/metrics.py
-          python3 scripts/stage.py
-          python3 scripts/sbom.py
-          bash scripts/check-consumer.sh
-          cp target/document-core.cdx.json assets/
-          (cd target/repository && zip -qr "../../assets/document-core-$VERSION.zip" .)
           git diff --exit-code HEAD
-      - name: Sign release artifacts and assemble one Central deployment
-        if: inputs.mode == 'publish'
+      - name: Sign release artifacts without deploying
         env:
           MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
           MAVEN_GPG_KEY_FINGERPRINT: ${{ secrets.MAVEN_GPG_FINGERPRINT }}
         run: |
           set -euo pipefail
-          : "${MAVEN_GPG_KEY:?}" "${MAVEN_GPG_PASSPHRASE:?}"
-          if [[ -z "$MAVEN_GPG_KEY_FINGERPRINT" ]]; then unset MAVEN_GPG_KEY_FINGERPRINT; fi
-          for module in .; do
-            mvn -B -ntp -f "$module/pom.xml" -Pdistribution,maven-central -DskipTests verify
-          done
+          : "${MAVEN_GPG_KEY:?}" "${MAVEN_GPG_PASSPHRASE:?}" "${MAVEN_GPG_KEY_FINGERPRINT:?}"
+          mvn -B -ntp -Pdistribution,maven-central -DskipTests verify
+          export GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill all || true; rm -rf "$GNUPGHOME"' EXIT
+          printf '%s\n' "$MAVEN_GPG_KEY" | gpg --batch --yes --dearmor > "$GNUPGHOME/key"
+          printf '%s\n' "$MAVEN_GPG_PASSPHRASE" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --import "$GNUPGHOME/key"
+          gpg --batch --export "$MAVEN_GPG_KEY_FINGERPRINT" > "$RUNNER_TEMP/public.gpg"
+          test -s "$RUNNER_TEMP/public.gpg"
+      - name: Validate the signed distribution and enforce upload budgets
+        env:
+          EXPECTED_FINGERPRINT: ${{ secrets.MAVEN_GPG_FINGERPRINT }}
+          MAX_FILES: ${{ inputs.max_files }}
+          MAX_BYTES: ${{ inputs.max_bytes }}
+        run: |
+          set -euo pipefail
+          python3 scripts/stage.py
+          python3 scripts/sbom.py
+          bash scripts/check-consumer.sh
+          cp target/document-core.cdx.json assets/
+          (cd target/repository && zip -qr "../../assets/document-core-$VERSION.zip" .)
           git diff --exit-code HEAD
+          python3 -m venv "$RUNNER_TEMP/validator"
+          "$RUNNER_TEMP/validator/bin/pip" install 'jsonschema==4.23.0'
+          curl -fsSL https://cyclonedx.org/schema/bom-1.6.schema.json -o "$RUNNER_TEMP/bom.json"
+          curl -fsSL https://cyclonedx.org/schema/spdx.schema.json -o "$RUNNER_TEMP/spdx.json"
+          "$RUNNER_TEMP/validator/bin/python" scripts/validate-sbom.py "$RUNNER_TEMP/bom.json" "$RUNNER_TEMP/spdx.json" assets/document-core.cdx.json
           python3 .github/central.py bundle "$VERSION" "assets/document-core-$VERSION-central.zip"
+          python3 scripts/check-bundle.py "assets/document-core-$VERSION-central.zip" "$VERSION" "$RUNNER_TEMP/public.gpg"
       - name: Seal the release files
         id: seal
         run: |
@@ -138,7 +163,10 @@ jobs:
           (cd assets && echo "$DIGEST  SHA256SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS)
           gh auth setup-git
           git push origin "$CANDIDATE:refs/tags/v$VERSION"
-          gh release create "v$VERSION" assets/* --verify-tag --latest --title "document-core $VERSION" --notes "Document Core $VERSION with parent, BOM and eleven Java libraries."
+          gh release create "v$VERSION" assets/* --verify-tag --latest --title "document-core $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Verify published binaries and independent consumer from Maven Central
+        if: inputs.mode == 'publish'
+        run: bash scripts/check-central.sh "$VERSION"
 
   next:
     needs: [candidate]

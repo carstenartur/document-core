@@ -2,7 +2,7 @@
 
 This guide covers the move from copies bundled with
 [AFP and JavaPostScript](PROVENANCE.md) to the modular
-`io.github.carstenartur:document-bom:0.1.0-alpha.3` build. The shared
+`io.github.carstenartur:document-bom:0.1.0` build. The shared
 libraries target Java 21. Use JDK 25 to build the interpreters.
 
 ## Replace the dependency set
@@ -14,8 +14,7 @@ libraries target Java 21. Use JDK 25 to build the interpreters.
 2. Choose compatible thin versions of both interpreters if they share a
    process. Verify the desired BOM version is available or install this
    checkout locally. Apply the [Maven configuration](README.md#use-maven)
-   and declare the modules used directly by your application. Each product
-   retains its own version. The BOM manages the Document Core modules only.
+   and declare the modules used directly by your application. Use matching stable versions across all three projects. The BOM manages the Document Core modules only.
 3. Remove copied sources, extra source roots, local snapshot overrides,
    hand-built class paths and the old `-Ddocument.core.jar` switch. Rebuild
    from a clean output directory. A normal consumer build needs no sibling

@@ -2,11 +2,11 @@
 
 The [Maven Release Plugin](https://maven.apache.org/maven-release/maven-release-plugin/)
 manages the parent, BOM, eleven libraries and test module together. Only the
-parent, BOM and libraries go into the [Maven repository](https://github.com/carstenartur/document-core/tree/maven).
+parent, BOM and libraries go into [Maven Central](https://central.sonatype.com/artifact/io.github.carstenartur/document-bom).
 A consumer can keep its pinned BOM while development continues on a snapshot.
 
 Use the [coordinated workflow](maven-central.md) for stable releases.
-The instructions below describe local rehearsal and the legacy Maven branch.
+The instructions below describe local rehearsal.
 
 ## Check a development build
 
@@ -67,26 +67,7 @@ clone after a rehearsal.
 
 ## Publish a reviewed version
 
-1. Confirm the new version is unused on the Maven branch and there is no
-   conflicting Git tag. Review release notes, attribution, the module graph
-   and compatibility with AFP and JavaPostScript.
-2. Open a release PR from a branch pointing at the **release commit**,
-   for example `git branch release/0.1.0 'v0.1.0^{commit}'`.
-   Push just this branch for review. Keep the next development commit
-   separate and keep the tag local. Review the PR's verification reports.
-3. A merge of the release POMs triggers the [main workflow](../.github/workflows/ci.yml).
-   After verification it downloads that run's staged tree and
-   [appends the version](../scripts/publish.sh) to the Maven branch.
-   Snapshots cannot run this job. The publisher independently rejects
-   snapshot directories and never overwrites a version.
-4. Check the publication job, compare the remote files to the staged
-   checksums and [resolve the BOM from an empty Maven cache](../README.md#use-maven).
-   An existing version can cause publication to skip. Check the files before
-   announcing availability. Only publish a tag matching the verified source
-   tree. A squash merge may have changed the commit ID.
-5. Apply the plugin's next development commit on a branch off the merged
-   main, update the public version examples and changelog, and submit that
-   snapshot in a follow-up PR. Update each downstream BOM independently.
-
-For a correction, prepare a new version. Never replace artifacts behind a
-version that consumers can already resolve.
+Use [Coordinated release](maven-central.md) from a green snapshot on main.
+The historical Maven branch remains available for pinned alpha consumers.
+Do not merge the intermediate release POMs to main or publish that branch
+as a second copy of the stable release.
