@@ -1,14 +1,14 @@
 {
-  "version": "0.1.0-SNAPSHOT",
-  "commit": "8401ed91a6a7533d054b6ac8aa31f8438693a4b3",
+  "version": "0.1.1-SNAPSHOT",
+  "commit": "ee41fff9558fa9c5db1d68e46645d0a3bb617b4d",
   "modules": 11,
   "coverage": {
     "LINE": {
-      "covered": 4924,
+      "covered": 4925,
       "total": 5062
     },
     "BRANCH": {
-      "covered": 4308,
+      "covered": 4309,
       "total": 5102
     }
   },
