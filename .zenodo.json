@@ -16,5 +16,25 @@
     "print production",
     "AFP",
     "PostScript"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25653171",
+      "relation": "isRequiredBy",
+      "scheme": "doi",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.25680025",
+      "relation": "isRequiredBy",
+      "scheme": "doi",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/carstenartur/document-core/blob/main/README.md",
+      "relation": "isDocumentedBy",
+      "scheme": "url",
+      "resource_type": "publication-softwaredocumentation"
+    }
   ]
 }
