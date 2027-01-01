@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from urllib.parse import urlencode
 import uuid
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
@@ -55,8 +56,9 @@ def portal(endpoint, *args):
                           text=True, stdout=subprocess.PIPE, check=True).stdout.strip()
 
 
-def publish(path):
-    deployment = uuid.UUID(portal('upload?publishingType=AUTOMATIC', '--form',
+def publish(path, version):
+    query = urlencode({'publishingType': 'AUTOMATIC', 'name': f'Document Core {version}'})
+    deployment = uuid.UUID(portal(f'upload?{query}', '--form',
                                   f'bundle=@{path};type=application/octet-stream'))
     print('Central deployment', deployment, flush=True)
     for _ in range(90):
@@ -76,6 +78,6 @@ if __name__ == '__main__':
         bundle(version, Path(path))
     elif command == 'publish':
         require(os.environ.get('CONFIRM') == 'publish ' + version, 'Missing release confirmation')
-        publish(path)
+        publish(path, version)
     else:
         raise ValueError(command)

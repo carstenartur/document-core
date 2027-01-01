@@ -30,9 +30,10 @@ class ReleaseTest(unittest.TestCase):
         deployment = '12345678-1234-1234-1234-123456789abc'
         portal.side_effect = [deployment, '{"deploymentState":"VALIDATED"}',
                               '{"deploymentState":"PUBLISHING"}', '{"deploymentState":"PUBLISHED"}']
-        central.publish('test.zip')
+        central.publish('test.zip', '1.2.3')
         self.assertEqual(4, portal.call_count)
-        self.assertEqual('upload?publishingType=AUTOMATIC', portal.call_args_list[0].args[0])
+        self.assertEqual('upload?publishingType=AUTOMATIC&name=Document+Core+1.2.3',
+                         portal.call_args_list[0].args[0])
         for call in portal.call_args_list[1:]:
             self.assertEqual(('status?id=' + deployment,), call.args)
 
@@ -41,7 +42,7 @@ class ReleaseTest(unittest.TestCase):
     def test_validation_failure_stops_publication(self, portal, sleep):
         portal.side_effect = ['12345678-1234-1234-1234-123456789abc', '{"deploymentState":"FAILED"}']
         with self.assertRaises(ValueError):
-            central.publish('test.zip')
+            central.publish('test.zip', '1.2.3')
         self.assertEqual(2, portal.call_count)
 
 
